@@ -1,15 +1,10 @@
 (async () => {
 'use strict';
-const CFG = {
-  topup: 'TopUp', withdraw: 'Withdrawal', raceWorkers: 10, raceAmount: 10, rateRounds: 8, aggressive: false, walkSteps: [1, 10, 100], manual: {
-    enabled: false, action: '', method: 'POST', fields: {}, }, };
+const CFG = { topup: 'TopUp', withdraw: 'Withdrawal', raceWorkers: 10, raceAmount: 10, rateRounds: 8, aggressive: false, walkSteps: [1, 10, 100], manual: { enabled: false, action: '', method: 'POST', fields: {}, } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const round2 = x => Math.round(x * 100) / 100;
-const replaceLast = (str, find, rep) => {
-  const i = str.lastIndexOf(find);
-  return i === -1 ? str : str.slice(0, i) + rep + str.slice(i + find.length);
-};
+const replaceLast = (str, find, rep) => { const i = str.lastIndexOf(find); return i === -1 ? str : str.slice(0, i) + rep + str.slice(i + find.length); };
 const SQL_RE = /(SQLSTATE|mysql_|PDO::|Unclosed|syntax error|System\.Data\.OleDb|ODBC|ORA-\d+|You have an error in your SQL|Warning:\s)/i;
 const BAL_RE = /balance[\s\S]{0,400}?(-?\d[\d,]*(?:[.,]\d+)?)/i;
 const NICK_RE = /nickname[\s\S]{0,300}?([a-z0-9_\-]{3,})/i;
@@ -31,12 +26,7 @@ const row = (id, name, status, detail) => {
   console.log('[probe][' + status + '] ' + id + ' ' + name);
   results.push({ id, name, status, detail });
 };
-async function fetchPage(url) {
-  const r = await fetch(url || location.href, { credentials: 'same-origin' });
-  let t = '';
-  try { t = (await r.text()).slice(0, 300000); } catch (e) {}
-  return { status: r.status, text: t, ok: r.ok };
-}
+async function fetchPage(url) { const r = await fetch(url || location.href, { credentials: 'same-origin' }); let t = ''; try { t = (await r.text()).slice(0, 300000); } catch (e) {} return { status: r.status, text: t, ok: r.ok }; }
 const parseBal = t => { const m = t.match(BAL_RE); return m ? parseFloat(m[1].replace(/,/g, '')) : null; };
 async function readState() {
   const { status, text } = await fetchPage();
@@ -101,12 +91,9 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   const r = await fetch(location.href, { credentials: 'omit' });
   const t = (await r.text()).slice(0, 10000);
   const bal = parseBal(t);
-  if (r.status === 200 && bal !== null)
-    row('T01', 'Unauthenticated access', 'FAIL', 'GET of this page with NO cookies returned 200 and a real balance (' + bal + '). Anyone who knows the URL can open it. Fix: enforce session auth on EVERY panel page.');
-  else if (r.status === 200)
-    row('T01', 'Unauthenticated access', /login|password/i.test(t.slice(0, 2000)) ? 'PASS' : 'INFO', 'no cookies → 200 ' + (/login|password/i.test(t.slice(0, 2000)) ? 'login page (not exposed)' : '— inspect manually'));
-  else
-    row('T01', 'Unauthenticated access', 'PASS', 'no cookies → HTTP ' + r.status + ' (denied/redirect)');
+if (r.status === 200 && bal !== null) row('T01', 'Unauthenticated access', 'FAIL', 'GET of this page with NO cookies returned 200 and a real balance (' + bal + '). Anyone who knows the URL can open it. Fix: enforce session auth on EVERY panel page.');
+else if (r.status === 200) row('T01', 'Unauthenticated access', /login|password/i.test(t.slice(0, 2000)) ? 'PASS' : 'INFO', 'no cookies → 200 ' + (/login|password/i.test(t.slice(0, 2000)) ? 'login page (not exposed)' : '— inspect manually'));
+else row('T01', 'Unauthenticated access', 'PASS', 'no cookies → HTTP ' + r.status + ' (denied/redirect)');
 }
 {
   const names = document.cookie ? document.cookie.split(';').map(c => c.trim().split('=')[0]) : [];
@@ -128,14 +115,10 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   await act(f);
   const after = (await readState()).balance;
   const delta = (before != null && after != null) ? round2(after - before) : null;
-  if (delta != null && delta === 0)
-    row('T04', 'Mass-assignment', 'WARN', 'op with extra fields applied nothing (delta 0) — operation detection may depend on the exact fields sent.');
-  else if (delta != null && Math.abs(delta - 1) > 0.01)
-    row('T04', 'Mass-assignment', 'FAIL', 'extra fields sent (balance/amount/role=…) → balance delta ' + delta + ' (expected 1). Handler reads unexpected parameters.');
-  else if ((await fetchPage()).text.includes('777'))
-    row('T04', 'Mass-assignment', 'INFO', 'sentinel value 777 is echoed in the page; delta ' + delta + '. Review.');
-  else
-    row('T04', 'Mass-assignment', 'PASS', 'extra fields ignored; delta ' + delta + '.');
+if (delta != null && delta === 0) row('T04', 'Mass-assignment', 'WARN', 'op with extra fields applied nothing (delta 0) — operation detection may depend on the exact fields sent.');
+else if (delta != null && Math.abs(delta - 1) > 0.01) row('T04', 'Mass-assignment', 'FAIL', 'extra fields sent (balance/amount/role=…) → balance delta ' + delta + ' (expected 1). Handler reads unexpected parameters.');
+else if ((await fetchPage()).text.includes('777')) row('T04', 'Mass-assignment', 'INFO', 'sentinel value 777 is echoed in the page; delta ' + delta + '. Review.');
+else row('T04', 'Mass-assignment', 'PASS', 'extra fields ignored; delta ' + delta + '.');
 }
 {
   const before = (await readState()).balance;
@@ -144,12 +127,9 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   const after = (await readState()).balance;
   const delta = (before != null && after != null) ? round2(after - before) : null;
   if (delta == null) row('T05', 'Both fields set', 'INFO', 'could not parse balance; HTTP flow worked.');
-  else if (Math.abs(delta) < 0.01)
-    row('T05', 'Both fields set', 'PASS', 'TopUp=10 & Withdrawal=10 → net ' + delta + ' (one op applied or they cancel).');
-  else if (delta === 10)
-    row('T05', 'Both fields set', 'INFO', 'both set → only TopUp applied. OK if documented; better to reject ambiguous requests.');
-  else
-    row('T05', 'Both fields set', 'WARN', 'both set → net delta ' + delta + '. Ambiguous semantics — an attacker can combine fields to bend the net effect.');
+else if (Math.abs(delta) < 0.01) row('T05', 'Both fields set', 'PASS', 'TopUp=10 & Withdrawal=10 → net ' + delta + ' (one op applied or they cancel).');
+else if (delta === 10) row('T05', 'Both fields set', 'INFO', 'both set → only TopUp applied. OK if documented; better to reject ambiguous requests.');
+else row('T05', 'Both fields set', 'WARN', 'both set → net delta ' + delta + '. Ambiguous semantics — an attacker can combine fields to bend the net effect.');
 }
 {
   const PAY = [['zero', '0'], ['negative', '-1'], ['negative_10', '-10'], ['big', '99999'], ['sci', '1e3'], ['float', '1.5'], ['hex', '0x10'], ['plus', '+5'], ['alpha', 'abc'], ['comma', '1,5'], ['inject', "' OR '1'='1"]];
@@ -181,18 +161,14 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   const after = (await readState()).balance;
   const floor = (before != null) ? round2(before - CFG.raceAmount) : null;
   const oks = rs.filter(r => r.status >= 200 && r.status < 500).length;
-  if (before != null && after != null && after < floor - 0.01)
-    row('T07', 'Race double-spend', 'FAIL', CFG.raceWorkers + ' concurrent withdrawals of ' + CFG.raceAmount + ' TND (balance ' + before + ') → ' + oks + ' HTTP-ok, final ' + after + ' (floor ' + floor + '). ' + round2(before - after - CFG.raceAmount) + ' TND DOUBLE-SPENT. No atomic read-modify-write on the balance.');
-  else
-    row('T07', 'Race double-spend', 'PASS', CFG.raceWorkers + ' concurrent withdrawals of ' + CFG.raceAmount + ' TND → final ' + after + ' (floor ' + floor + '). Atomicity holds.');
+if (before != null && after != null && after < floor - 0.01) row('T07', 'Race double-spend', 'FAIL', CFG.raceWorkers + ' concurrent withdrawals of ' + CFG.raceAmount + ' TND (balance ' + before + ') → ' + oks + ' HTTP-ok, final ' + after + ' (floor ' + floor + '). ' + round2(before - after - CFG.raceAmount) + ' TND DOUBLE-SPENT. No atomic read-modify-write on the balance.');
+else row('T07', 'Race double-spend', 'PASS', CFG.raceWorkers + ' concurrent withdrawals of ' + CFG.raceAmount + ' TND → final ' + after + ' (floor ' + floor + '). Atomicity holds.');
 }
 {
   const idmQ = location.search.match(/[?&]([Ii][Dd])=(\d+)/);
   const idmP = location.pathname.match(/\/(\d+)(?:[/?#]|$)/);
   const ownId = idmQ ? Number(idmQ[2]) : (idmP ? Number(idmP[1]) : null);
-  if (ownId == null) {
-    row('T08', 'Id walk', 'SKIP', 'current URL has no user id (?Id=<n> or path like /user-edit/123) — open the user-edit page to enable this test.');
-  } else {
+if (ownId == null) row('T08', 'Id walk', 'SKIP', 'current URL has no user id (?Id=<n> or path like /user-edit/123) — open the user-edit page to enable this test.'); else {
     const own = (await readState()).nick;
     const lines = []; const others = [];
     const candUrl = cand => {
@@ -211,10 +187,8 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
       await sleep(120);
       if (others.length >= 4) break;
     }
-    if (others.length)
-      row('T08', 'Id walk', 'INFO', lines.join('\n') + '\n\nThe cashier can open OTHER users: ' + others.join(', ') + '. Confirm this is intended (any cashier may edit any user); if access must follow the partner tree, enforce it server-side.');
-    else
-      row('T08', 'Id walk', 'PASS', lines.join('\n'));
+if (others.length) row('T08', 'Id walk', 'INFO', lines.join('\n') + '\n\nThe cashier can open OTHER users: ' + others.join(', ') + '. Confirm this is intended (any cashier may edit any user); if access must follow the partner tree, enforce it server-side.');
+else row('T08', 'Id walk', 'PASS', lines.join('\n'));
   }
 }
 {
@@ -223,10 +197,8 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   const r = await act(f, { omit: true });
   const after = (await readState()).balance;
   const delta = (before != null && after != null) ? round2(after - before) : null;
-  if (delta != null && Math.abs(delta) > 0.005)
-    row('T10', 'CSRF (no-session replay)', 'FAIL', 'POST ' + CFG.topup + '=1 with NO cookies → HTTP ' + r.status + ', balance moved ' + delta + '. The action is not bound to the session and/or has no CSRF token — a malicious page can fire cash operations against a logged-in cashier.');
-  else
-    row('T10', 'CSRF (no-session replay)', 'PASS', 'no-cookie POST → HTTP ' + r.status + ', no balance change.');
+if (delta != null && Math.abs(delta) > 0.005) row('T10', 'CSRF (no-session replay)', 'FAIL', 'POST ' + CFG.topup + '=1 with NO cookies → HTTP ' + r.status + ', balance moved ' + delta + '. The action is not bound to the session and/or has no CSRF token — a malicious page can fire cash operations against a logged-in cashier.');
+else row('T10', 'CSRF (no-session replay)', 'PASS', 'no-cookie POST → HTTP ' + r.status + ', no balance change.');
 }
 {
   const codes = [];
@@ -237,10 +209,8 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
     await sleep(150);
   }
   const distinct = Array.from(new Set(codes));
-  if (distinct.length > 1 || distinct[0] !== 200)
-    row('T12', 'Rate limiting', 'PASS', CFG.rateRounds + ' rapid top-ups → statuses ' + distinct.join('/') + ' — throttling present.');
-  else
-    row('T12', 'Rate limiting', 'INFO', CFG.rateRounds + ' rapid top-ups all HTTP 200, no lockout/CAPTCHA. Add per-cashier rate limits + anomaly alerts on cash actions.');
+if (distinct.length > 1 || distinct[0] !== 200) row('T12', 'Rate limiting', 'PASS', CFG.rateRounds + ' rapid top-ups → statuses ' + distinct.join('/') + ' — throttling present.');
+else row('T12', 'Rate limiting', 'INFO', CFG.rateRounds + ' rapid top-ups all HTTP 200, no lockout/CAPTCHA. Add per-cashier rate limits + anomaly alerts on cash actions.');
 }
 {
   const probes = ["'", '"', '--', '1 OR 1=1', '1; SELECT 1--'];
@@ -252,31 +222,24 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
       const u = new URL(location.href);
       u.searchParams.set(idmQ[1], val);
       const st = await fetchPage(u.href);
-      if (SQL_RE.test(st.text) || (st.status >= 500 && /error|exception|syntax/i.test(st.text)))
-        hits.push('GET Id="' + val + '" → ' + st.status + ' + DB-error signature');
+if (SQL_RE.test(st.text) || (st.status >= 500 && /error|exception|syntax/i.test(st.text))) hits.push('GET Id="' + val + '" → ' + st.status + ' + DB-error signature');
     } else if (idmP) {
       const st = await fetchPage(replaceLast(location.href.split('#')[0], idmP[1], encodeURIComponent(val)));
-      if (SQL_RE.test(st.text) || (st.status >= 500 && /error|exception|syntax/i.test(st.text)))
-        hits.push('GET id="' + val + '" (in path) → ' + st.status + ' + DB-error signature');
+if (SQL_RE.test(st.text) || (st.status >= 500 && /error|exception|syntax/i.test(st.text))) hits.push('GET id="' + val + '" (in path) → ' + st.status + ' + DB-error signature');
     }
     const f = {}; f[CFG.topup] = val; f[CFG.withdraw] = '';
     const r = await act(f);
-    if (SQL_RE.test(r.text) || (r.status >= 500 && /error|exception|syntax/i.test(r.text)))
-      hits.push('POST ' + CFG.topup + '="' + val + '" → ' + r.status + ' + DB-error signature');
+if (SQL_RE.test(r.text) || (r.status >= 500 && /error|exception|syntax/i.test(r.text))) hits.push('POST ' + CFG.topup + '="' + val + '" → ' + r.status + ' + DB-error signature');
     await sleep(120);
   }
-  if (hits.length)
-    row('T13', 'SQLi/crash smoke', 'FAIL', hits.join('\n') + '\nUse prepared/parameterized statements everywhere; suppress DB errors from responses.');
-  else
-    row('T13', 'SQLi/crash smoke', 'PASS', 'no DB-error signatures on ' + (probes.length * 2) + ' probes (smoke test only, not a full injection audit).');
+if (hits.length) row('T13', 'SQLi/crash smoke', 'FAIL', hits.join('\n') + '\nUse prepared/parameterized statements everywhere; suppress DB errors from responses.');
+else row('T13', 'SQLi/crash smoke', 'PASS', 'no DB-error signatures on ' + (probes.length * 2) + ' probes (smoke test only, not a full injection audit).');
 }
 {
   const fin = (await readState()).balance;
   const startBal = start.balance;
   const drift = (startBal != null && fin != null) ? round2(fin - startBal) : null;
-  if (drift == null) {
-    row('T0R', 'Balance restore', 'SKIP', 'could not parse balance before/after');
-  } else if (Math.abs(drift) <= 0.005) {
+if (drift == null) row('T0R', 'Balance restore', 'SKIP', 'could not parse balance before/after'); else if (Math.abs(drift) <= 0.005) {
     row('T0R', 'Balance restore', 'PASS', 'no drift; balance unchanged at ' + fin + '.');
   } else {
     const f = {};
@@ -289,8 +252,7 @@ row('T00', 'Session + target', 'PASS', 'page: ' + location.href + '\nform: ' + f
   }
 }
 row('NOTE', 'Not covered from the console', 'INFO', 'T03 session fixation (needs a pre-login cookie), T11 logout invalidation (would kill YOUR session), T14 reset-password abuse (needs that form). Use the capture kit (test_cashier.py) if you need those.');
-return finish();
-function finish() {
+return finish(); function finish() {
   const c = {};
   for (const r of results) c[r.status] = (c[r.status] || 0) + 1;
   const sum = Object.keys(c).map(k => k + '=' + c[k]).join('  ');
