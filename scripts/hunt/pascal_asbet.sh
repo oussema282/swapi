@@ -204,6 +204,37 @@ for pat in "provably" "serverSeed" "clientSeed" "nonce" "sha256" "hmac" "multipl
   done
 done
 
+
+log ""
+log "=== phase 8: chunk 404 diagnosis (referer/paths) ==="
+REF="https://pg.pascalgaming.com/launcher/launch?gameId=30&mode=real&partnerKey=9b0b0a92-f1a0-48e7-8fab-71b243140207&culture=en&token=token_155"
+for u in \
+  "https://pg.pascalgaming.com/launcher/static/js/0.b5a12170.chunk.js" \
+  "https://pg.pascalgaming.com/static/js/0.b5a12170.chunk.js" \
+  "https://pg.pascalgaming.com/launcher/static/js/main.6a15aed5.js" \
+  "https://pg.pascalgaming.com/launcher/static/css/main.91bec986.css"; do
+  log "--- $u"
+  code=$(curl -m 15 -sS -A "$UA" -H "Referer: $REF" -H "Accept: */*" -D /tmp/h2.bin -o /tmp/b2.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "HTTP_CODE=$code SIZE=$(stat -c%s /tmp/b2.bin 2>/dev/null || echo 0)"
+  grep -iE "^(HTTP|content-type|cf-cache|server|location)" /tmp/h2.bin 2>/dev/null | head -5 | tee -a "$LOG"
+done
+# enumerate with referer over a small range on both bases
+found=0
+for n in $(seq 0 60); do
+  for base in "https://pg.pascalgaming.com/launcher/static/js" "https://pg.pascalgaming.com/static/js"; do
+    code=$(curl -m 10 -sS -A "$UA" -H "Referer: $REF" -o /tmp/chk2.bin -w "%{http_code}" "$base/$n.b5a12170.chunk.js" 2>/dev/null || echo err)
+    if [ "$code" = "200" ] && [ -s /tmp/chk2.bin ]; then
+      cp /tmp/chk2.bin "$OUT/chunk_$n.js"; log "chunk $n OK: $(stat -c%s /tmp/chk2.bin) bytes"; found=$((found+1)); break
+    fi
+  done
+  [ $found -ge 30 ] && break
+done
+log "chunks with referer: $found"
+for pat in "provably" "serverSeed" "clientSeed" "nonce" "sha256" "multiplier" "cashout" "minesCount" "houseEdge" "game-hello" "command-play"; do
+  hits=$(grep -lE "$pat" "$OUT"/chunk_*.js 2>/dev/null | tr '\n' ' ')
+  log "  [$pat] -> ${hits:-none}"
+done
+
 cd /tmp && zip -qr pfiles.zip pfiles 2>/dev/null
 log ""
 log "=== summary: $(find "$OUT" -type f | wc -l) files collected; pfiles.zip=$(stat -c%s /tmp/pfiles.zip 2>/dev/null || echo 0) bytes ==="
