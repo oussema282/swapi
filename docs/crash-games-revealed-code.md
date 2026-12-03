@@ -243,3 +243,35 @@ AWSALB; CORS for `prelive0-static.pragmaticplaylive.net`.
 5. Kalamba/Oryx crash+slots (licensed content, catalog pinned 93–94%/80%, low crash models live — Tier B)
 6. **Pragmatic Spaceman via prelive0 tunnel on forzza1.com (white math, GRAY delivery — staging-environment tunneling)**
 Brand domains seen: asbet.org · forzza1.com · udwz84qia.com · 6ecx86d1g.com · motd3333.com · wt2ft14w.click · pokgaming80.com/luckycdn.net (vendor CDNs).
+
+## UPDATE (f30.6) — STACK 7: "XGames" platform (xtreme.bet) — RTP as a launch parameter
+
+**Capture:** `x-fighter-game.xtreme.bet/runtime.cdb480bee567d97f.js` (webpackChunkxtreme_fighter) + CI teardown
+of the app: Angular SPA, title **"XGames Fighter"**, game = jet crash ("Cash out before the jet is taken
+down by a missile" — JetX-style), i18n incl. Croatian/Bosnian (Balkan-built platform).
+
+### Findings
+1. **RTP is a client-side config parameter with default:** `rtp: t.gc?.rtp ?? 97` — the game takes its RTP
+   from the per-deployment game config (`gc`), defaulting to 97. The rules screen renders **`"RTP: ##rtp##%"`
+   from that same value** — so the lobby/rules can display any RTP the operator config passes. Same dial
+   pattern as Kalamba's math_NN files, but here it's literally a launch parameter.
+2. **No fairness layer:** no seeds, hashes, HMAC, provably-fair code anywhere in the bundle. Outcomes are
+   server-decided with no commitment mechanism.
+3. **Platform family:** this is almost certainly the engine behind the partner's entire X-series
+   (AviX, AviaX, CosmoX, ScoreX, GoalX, CricX, Boom X, Quantum X, Need for X, Impossible X, Infinity X,
+   Home Run X, Gift X, SoccerX, Mr. First X — 15 of the 228 titles), one game per subdomain
+   (`x-<game>-game.xtreme.bet`). Free-rounds/bonus systems built in; player balance from launch params.
+
+### Verdict: GRAY-CLASS platform (unpublished math, RTP dialable per deployment, no fairness commitments)
+Audit mode: distribution only. Check the in-game rules screen on the partner's instance — whatever number
+appears as "RTP: ##rtp##%" is the config value the operator chose (compare vs the certified 97% claim).
+History endpoint → `crash_seed_hunt.py history` battery.
+
+## Stack map (final, 7 stacks)
+1. Hacksaw Speed Crash (asbet native) — licensed white
+2. PopOK crash platform — licensed white, verifier unpublished
+3. PG Soft clone platform — GRAY class F
+4. blastoff Express/Mongo — GRAY, measured RTP 60–78%
+5. Kalamba/Oryx — licensed content, catalog pinned 93–94% (one 80%), low crash models live (Tier B)
+6. PP Spaceman prelive tunnel (forzza1.com) — authentic math, GRAY delivery
+7. **XGames (xtreme.bet) — GRAY-class white-label crash platform, RTP as config param (`gc.rtp`, default 97), no fairness layer, hosts the partner's 15 X-titles**
