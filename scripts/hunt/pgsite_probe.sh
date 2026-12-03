@@ -214,6 +214,34 @@ for e in "/api/config" "/api/game/config" "/api/play/config" "/api/history" "/ap
   log "GET $e -> $code : $(head -c 200 /tmp/bcapi.bin 2>/dev/null | tr -d '\0' | head -2)"
 done
 
+
+log ""
+log "=== phase 9: luckycdn math-model fetch + rounds-statistics surface ==="
+MP="math/balloonodysseycrash/json/balloonodysseycrash_math_94.json"
+for b in \
+  "https://kl.luckycdn.net" \
+  "https://static.kl.luckycdn.net" \
+  "https://static.luckycdn.net" \
+  "https://cdn.luckycdn.net" \
+  "https://games.luckycdn.net" \
+  "https://v.promo-panel.kl.luckycdn.net"; do
+  code=$(curl -m 12 -sS -A "$UA" -o /tmp/lm.bin -w "%{http_code}" "$b/$MP" 2>>"$LOG" || echo err)
+  log "--- $b/$MP -> $code ($(stat -c%s /tmp/lm.bin 2>/dev/null || echo 0) B)"
+  [ "$code" = "200" ] && { cp /tmp/lm.bin "$OUT/lucky_math_94.json"; log "MATH MODEL SAVED:"; head -c 900 /tmp/lm.bin | tr -d '\0' | tee -a "$LOG" | head -10; break; }
+done
+log ""
+log "--- rounds-statistics API surface (no token / other gameCode):"
+for u in \
+  "https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=balloonodyssey-crash" \
+  "https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=fortune-crash" \
+  "https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=crashinfinity-crash" \
+  "https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=avion-crash" \
+  "https://rounds-statistics.wt2ft14w.click/rounds?gameCode=balloonodyssey-crash" \
+  "https://rounds-statistics.wt2ft14w.click/"; do
+  code=$(curl -m 12 -sS -A "$UA" -o /tmp/rs.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "GET $u -> $code : $(head -c 260 /tmp/rs.bin 2>/dev/null | tr -d '\0' | head -3)"
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
