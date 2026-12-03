@@ -152,3 +152,52 @@ is a provider-contract and regulator-grade finding — proven from the platform'
 3. PG Soft clone platform (GRAY class F)
 4. blastoff Express/Mongo crash (GRAY, measured RTP 60–78%)
 5. **LuckyStreak/KL crash platform (licensed aggregator family) — MULTI-RTP math models 91–95% evidenced, low models active in production (Tier-B abuse)**
+
+## UPDATE (f30.4) — STACK 5 = KALAMBA GAMES (correction from LuckyStreak guess)
+
+**Identification (user's captures):** telemetry `operatorName: "kalamba"`, game configs carry Java package
+`com.kalamba.math.gamelogic.newslotsengine.*`; `KL` = **Kalamba**; RGS path `/oryxreplica/` on
+`gameserver-api{,-2..5,-for-kl-na-2,-for-kl-na-3}.eu-1.wt2ft14w.click` = **Oryx/Bragg RGS replica
+deployment on anonymous .click domains**; client CDN `games.kl.luckycdn.net` (+ `v.wrapper.kl.luckycdn.net`).
+Launch params: `operatorCode=betconstruct&cageCode=betconstruct&country=TN&currency=TND`,
+`configurationJurisdiction: NOT_APPLICABLE`, `rgsJurisdiction: NOT_APPLICABLE` — licensed content delivered
+**without any jurisdiction configuration** for the Tunisian market.
+
+### SMOKING GUN #2 — the user's own session
+Telemetry "Game Open" (playMode **REAL**, currency TND, user 889744054_betconstruct, 2026-12-03):
+**`"gameModelFile": "math/balloonodysseycrash/json/balloonodysseycrash_math_93.json"`** — the real-money
+session was served the **93% model**. Combined with the stats topx timeline (f30.3: all-time tops on
+_94/_95, Nov-2026 mix with _93/_91): low-RTP curves ARE the live production default, not an anomaly.
+
+### Catalog RTP census (games.json for operatorCode=betconstruct — asbet's own config)
+| rtpValue | Titles |
+|---|---|
+| **93** | Firedrake's Fortune · Goldfire7s · JetBahis Candy 7s HnW · JetBahis Joker Spark 7s · Maui Millions · Joker Spark 7s Deluxe · Joker Leprechauns Hit'n'Roll · Firedrake's Fortune Gamble · Wildcraft · Moonrise Fortunes HnW |
+| **94** | Xmas Lightning · dobe-gsg |
+| **80** | **Flaming Scarabs AZ** |
+
+Kalamba's published/advertised RTPs are 96–97%. The asbet/BetConstruct integration pins the catalog at
+**93–94%, with one title at 80%** — the f23 Tier-B pattern (RTP-version abuse) applied to an entire
+supplier deal. Also present: **JetBahis-branded custom Kalamba builds** (Candy 7s, Joker Spark 7s) —
+white-label skins inside the same catalog.
+
+### Math files
+`balloonodysseycrash_math_{91,93,94,95}.json` are fetched by the client with signed requests
+(CDN 302→404 anonymously; direct + Referer fails) — **gated, not anonymously revealed**. BUT three
+independent audit records already exist in the platform's own telemetry:
+1. per-session `gameModelFile` (Game Open event),
+2. per-round `gameModel` tag in rounds-statistics,
+3. the user-facing topx boards.
+The partner can pull `user-game-history.wt2ft14w.click/frontend/` (per their own history service) and
+reconcile: model-per-session × stakes × results → realized RTP per model. To obtain the actual curve
+JSONs: capture the game's own fetch of `…math_93.json` in Reqable (it carries the token) → paste →
+exact crash-curve analysis per model.
+
+### Final stack map (5 stacks)
+1. asbet native — **Hacksaw** Speed Crash (licensed white)
+2. **PopOK** crash platform (licensed white, verifier unpublished)
+3. **PG Soft clone** platform (GRAY class F, f28 fingerprints)
+4. **blastoff** Express/Mongo crash (GRAY, measured RTP 60–78%)
+5. **Kalamba/Oryx crash+slots** (licensed content, anonymous .click delivery) — **catalog pinned at 93–94%
+   (one 80%) vs published 96–97%; low crash models live in production** — Tier-B RTP-version abuse,
+   self-evidenced in telemetry/stats/metadata.
