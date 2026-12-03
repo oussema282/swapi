@@ -144,6 +144,36 @@ else
   log "no launcher HTML captured"
 fi
 
+
+log ""
+log "=== phase 6: launcher bundle + game-client chain ==="
+mkdir -p "$OUT/launcher"
+curl -m 25 -sS -A "$UA" -o "$OUT/launcher/index.html" \
+  "https://pg.pascalgaming.com/launcher/launch?gameId=30&mode=real&partnerKey=9b0b0a92-f1a0-48e7-8fab-71b243140207&culture=en&token=token_155" 2>>"$LOG" || true
+log "launcher index: $(stat -c%s "$OUT/launcher/index.html" 2>/dev/null) bytes"
+cat "$OUT/launcher/index.html" | head -c 900 | tee -a "$LOG"
+JS=$(grep -oaE 'src="\./[^"]+\.js"' "$OUT/launcher/index.html" | sed -E 's/src="\.\///; s/"$//' | head -1)
+log "main js: $JS"
+for base in "https://pg.pascalgaming.com/launcher" "https://pg.pascalgaming.com"; do
+  curl -m 30 -sS -A "$UA" -o "$OUT/launcher/main.js" "$base/$JS" 2>>"$LOG" || true
+  sz=$(stat -c%s "$OUT/launcher/main.js" 2>/dev/null || echo 0)
+  log "  try $base/$JS -> $sz bytes"
+  [ "$sz" -gt 50000 ] && break
+done
+if [ -s "$OUT/launcher/main.js" ]; then
+  log "--- launcher API/signature sweep:"
+  for pat in "api/" "Api/" "gameId" "partnerKey" "launchToken" "returnPath" "mode" "wallet" \
+             "balance" "bet" "cashout" "config" "games/" "cdn" "static/js" "chunk" "wss" "launch"; do
+    hits=$(grep -oaE ".{40}${pat}.{80}" "$OUT/launcher/main.js" | head -3)
+    [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+  # chunk map: webpack chunk filenames
+  grep -oaE '"[0-9]+":"[a-f0-9]{8}"' "$OUT/launcher/main.js" | head -10 | tee -a "$LOG"
+  grep -oaE 'static/js/[a-zA-Z0-9._-]+\.js' "$OUT/launcher/main.js" | sort -u | head -12 | tee -a "$LOG"
+fi
+curl -m 20 -sS -A "$UA" -o "$OUT/launcher/manifest.json" "https://pg.pascalgaming.com/launcher/manifest.json" 2>>"$LOG" || true
+log "manifest: $(head -c 400 "$OUT/launcher/manifest.json" 2>/dev/null | tee -a "$LOG")"
+
 cd /tmp && zip -qr pfiles.zip pfiles 2>/dev/null
 log ""
 log "=== summary: $(find "$OUT" -type f | wc -l) files collected; pfiles.zip=$(stat -c%s /tmp/pfiles.zip 2>/dev/null || echo 0) bytes ==="
