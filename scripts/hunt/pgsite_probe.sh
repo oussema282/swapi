@@ -85,6 +85,53 @@ for u in \
   head -c 500 /tmp/bl.bin 2>/dev/null | tr -d '\0' | tee -a "$LOG" | head -6
 done
 
+
+log ""
+log "=== phase 6: popok crash client (pokgaming80.com) ==="
+mkdir -p "$OUT/popok"
+for u in \
+  "https://resm5.pokgaming80.com/crashgames/" \
+  "https://resm5.pokgaming80.com/crashgames/index.html" \
+  "https://resm5.pokgaming80.com/crashgames/config.json" \
+  "https://resm5.pokgaming80.com/crashgames/games.json" \
+  "https://resm5.pokgaming80.com/crashgames/manifest.json" \
+  "https://api.pokgaming80.com/" ; do
+  code=$(curl -m 15 -sS -A "$UA" -o /tmp/pok.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- GET $u -> $code ($(stat -c%s /tmp/pok.bin 2>/dev/null || echo 0) B)"
+  if [ "$code" = "200" ] && [ -s /tmp/pok.bin ]; then
+    case "$u" in
+      */crashgames/|*/index.html) cp /tmp/pok.bin "$OUT/popok/index.html" ;;
+      *) head -c 400 /tmp/pok.bin | tr -d '\0' | tee -a "$LOG" | head -4 ;;
+    esac
+  fi
+done
+if [ -s "$OUT/popok/index.html" ]; then
+  log "--- popok index asset refs:"
+  grep -oaE '(src|href)="[^"]+\.(js|json|css)[^"]*"' "$OUT/popok/index.html" | head -14 | tee -a "$LOG"
+  i=0
+  for j in $(grep -oaE 'src="[^"]+\.js[^"]*"' "$OUT/popok/index.html" | sed -E 's/src="//; s/"$//' | head -5); do
+    case "$j" in
+      http*) JU="$j" ;;
+      /*)    JU="https://resm5.pokgaming80.com$j" ;;
+      *)     JU="https://resm5.pokgaming80.com/crashgames/$j" ;;
+    esac
+    i=$((i+1))
+    code=$(curl -m 25 -sS -A "$UA" -o "$OUT/popok/chunk_$i.js" -w "%{http_code}" "$JU" 2>>"$LOG" || echo err)
+    log "--- popok js $i: $JU -> $code ($(stat -c%s "$OUT/popok/chunk_$i.js" 2>/dev/null || echo 0) B)"
+  done
+fi
+log "--- popok fairness/math sweep:"
+for f in "$OUT"/popok/*.js; do
+  [ -f "$f" ] || continue
+  for pat in "provably" "serverSeed" "server_seed" "clientSeed" "client_seed" "combination" "sha512" "sha-512" "hmac" "4503599627370496" "getCrashGame" "gameMode" "Crash Poki" "Hezarfen" "SEVEN_FLY" "fairness" "verifyRound" "checkFair" "2\*\*52|1e52"; do
+    hits=$(grep -oaE ".{50}${pat}.{90}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$(basename "$f") | $pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+log "--- game registry (numeric ids -> titles):"
+grep -oaE '[0-9]{2,4}:"[^"]{3,40}"' "$OUT"/popok/*.js 2>/dev/null | head -40 | tee -a "$LOG"
+grep -oaE '(title|name|gameName):"[^"]{3,40}"' "$OUT"/popok/*.js 2>/dev/null | head -40 | tee -a "$LOG"
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
