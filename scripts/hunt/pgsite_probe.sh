@@ -299,6 +299,39 @@ done
 [ -s "$OUT/kalamba_math_93.json" ] && { log "--- math_93 keys:"; head -c 2000 "$OUT/kalamba_math_93.json" | tr -d '\0' | tee -a "$LOG" | head -20; }
 [ -s "$OUT/kalamba_games.json" ] && { log "--- catalog RTP census:"; grep -o '"rtpValue":"[0-9]*"' "$OUT/kalamba_games.json" | sort | uniq -c | sort -rn | tee -a "$LOG"; }
 
+
+log ""
+log "=== phase 11: xtreme.bet X-fighter platform ==="
+mkdir -p "$OUT/xtreme"
+B="https://x-fighter-game.xtreme.bet"
+for u in "$B/" "$B/index.html" "$B/config.json" "$B/games.json" "$B/manifest.json" "$B/assets/config.json"; do
+  code=$(curl -m 15 -sS -A "$UA" -o /tmp/xt.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- GET $u -> $code ($(stat -c%s /tmp/xt.bin 2>/dev/null || echo 0) B)"
+  case "$u" in "$B/"|"$B/index.html") [ "$code" = 200 ] && [ -s /tmp/xt.bin ] && cp /tmp/xt.bin "$OUT/xtreme/index.html" ;; esac
+done
+if [ -s "$OUT/xtreme/index.html" ]; then
+  log "--- index head:"
+  head -c 600 "$OUT/xtreme/index.html" | tr -d '\0' | tee -a "$LOG" | head -6
+  log "--- asset refs:"
+  grep -oaE '(src|href)="[^"]+"' "$OUT/xtreme/index.html" | head -14 | tee -a "$LOG"
+  i=0
+  for j in $(grep -oaE '(src|href)="[^"]+\.(js|json)[^"]*"' "$OUT/xtreme/index.html" | sed -E 's/(src|href)="//; s/"$//' | head -6); do
+    case "$j" in http*) JU="$j" ;; /*) JU="https://x-fighter-game.xtreme.bet$j" ;; *) JU="$B/$j" ;; esac
+    i=$((i+1))
+    code=$(curl -m 25 -sS -A "$UA" -o "$OUT/xtreme/asset_$i.js" -w "%{http_code}" "$JU" 2>>"$LOG" || echo err)
+    log "--- asset $i: $JU -> $code ($(stat -c%s "$OUT/xtreme/asset_$i.js" 2>/dev/null || echo 0) B)"
+  done
+fi
+log "--- vendor/fairness sweep:"
+for f in "$OUT"/xtreme/asset_*.js; do
+  [ -f "$f" ] || continue
+  log "  [$(basename "$f")] $(stat -c%s "$f") B"
+  for pat in "smartsoft" "SmartSoft" "turbo" "Turbo" "galaxsys" "Galaxsys" "spribe" "provider" "rtp" "RTP" "serverSeed" "clientSeed" "combination" "hmac" "sha512" "provably" "crashPoint" "coefficient" "history" "bet" "websocket" "wss"; do
+    hits=$(grep -oaE ".{45}${pat}.{95}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
