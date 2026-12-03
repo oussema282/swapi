@@ -103,3 +103,52 @@ Capture from the fairness popup / its API call, per round: the shown hash(es)/se
 | Crash platform A | pokgaming80.com (WS getCrashGame) | **PopOK** (Avi 711, Seven Fly 715, AviaoZinho 716…) | licensed white, verifier unpublished | consistency audit |
 | PG platform | udwz84qia.com / 6ecx86d1g.com (web-api/game-proxy) | **PG clone** (own k8s game-service-proxy, obfuscated clients) | gray class F | f28 fingerprints |
 | Crash platform B | blastoff.motd3333.com (Express/Mongo, operatorId 8888) | seedless gray crash clone | gray | **measured RTP 60–78%** |
+
+## UPDATE (f30.3) — STACK #5: LuckyStreak-family crash ("KL") + MATH-MODEL LEAK
+
+**Capture:** `GET https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=balloonodyssey-crash&token=<HS256 JWS, custom DEFD1 compression>`
+CORS origin `https://v.promo-panel.kl.luckycdn.net`; roundIds prefixed `KL`; CDN family `luckycdn.net` —
+**LuckyStreak LuckyConnect aggregation family** (which also distributes Aviator Studios — the clone-Aviator
+formula family). Game: **Balloon Odyssey Crash** (from the partner's 228 list).
+
+### THE LEAK: per-round math-model filenames
+The stats response tags each round with its math config:
+`gameModel: "math/balloonodysseycrash/json/balloonodysseycrash_math_<NN>.json"` — **NN = RTP version**:
+- `balloonodysseycrash_math_91.json` → 91% RTP model
+- `balloonodysseycrash_math_93.json` → 93%
+- `balloonodysseycrash_math_94.json` → 94%
+- `balloonodysseycrash_math_95.json` → 95%
+
+### Timeline (from topx data)
+| Period | Models used | Max top win |
+|---|---|---|
+| 2025-07 → 2026-09 (all-time topx) | _94 ×9, _95 ×1 | **3150×** |
+| Nov 2026 (1m bucket) | _94 ×6, **_93 ×3, _91 ×1** | **145×** |
+
+**Low-RTP models (91/93) are active in the current month**; the recent top win (145×) is 4.6% of the
+all-time top (3150×). This is the **RTP-version-abuse pattern** (f23 Tier B: Play'n GO 84–91%, Hacksaw
+88–92%, Red Tiger 90–93.4%) — crash-game edition: multiple certified curves, production rounds running
+on the low ones. For crash games each model is a different crash curve; _91 vs _95 = 4 points of RTP.
+
+### Compliance leverage for the partner
+The platform itself tags every round with the math model that produced it (`roundId` KL…, `gameModel`,
+`winToBetRatio`, `epochTimeMs`). The partner can (with the same token pattern, per gameCode) export
+`topx-rounds` + round history per crash title and audit: **which RTP model ran on real-money rounds vs
+what the lobby advertises**. If _91/_93 rounds occur on real money while marketing claims 96–97%, that
+is a provider-contract and regulator-grade finding — proven from the platform's own records.
+
+### Infrastructure
+- Stats service on **anonymous .click domain** (`rounds-statistics.wt2ft14w.click`) — 5th anonymous
+  domain in the platform (after udwz84qia, 6ecx86d1g, motd3333, + CloudFront for Hacksaw); token =
+  HS256 JWS, custom `zip: DEFD1` compression, payload non-standard.
+- Math configs not on guessed public bases (`static.kl.luckycdn.net`/promo-panel → 404; other subdomains
+  NXDOMAIN) — the client's real CDN base is captured when opening the game in Reqable (index/main.js
+  host), then `math/balloonodysseycrash/json/balloonodysseycrash_math_{91,93,94,95}.json` = **the revealed
+  crash curves** → then displayed rounds can be tested against the exact curve per model.
+
+### Stack map (now 5 stacks)
+1. asbet native — Hacksaw Speed Crash (licensed white)
+2. PopOK crash platform (licensed white, verifier unpublished)
+3. PG Soft clone platform (GRAY class F)
+4. blastoff Express/Mongo crash (GRAY, measured RTP 60–78%)
+5. **LuckyStreak/KL crash platform (licensed aggregator family) — MULTI-RTP math models 91–95% evidenced, low models active in production (Tier-B abuse)**
