@@ -172,6 +172,48 @@ for f in $(grep -lE "4503599627370496|2\*\*52|pow\(2,52\)" "$OUT"/pokchunks/*.js
   grep -oaE ".{80}(4503599627370496|2\*\*52|pow\(2,52\)).{150}" "$f" | head -4 | tee -a "$LOG"
 done
 
+
+log ""
+log "=== phase 8: betconstruct crash game 1633 (asbet CloudFront) ==="
+mkdir -p "$OUT/bc1633"
+B="https://d19dem2arvuavf.cloudfront.net/1633/1.35.0"
+for u in "$B/index.html" "$B/config.json" "$B/manifest.json" "$B/game.json" "https://d19dem2arvuavf.cloudfront.net/1633/"; do
+  code=$(curl -m 15 -sS -A "$UA" -o /tmp/bc.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- GET $u -> $code ($(stat -c%s /tmp/bc.bin 2>/dev/null || echo 0) B)"
+  case "$u" in */index.html) [ "$code" = 200 ] && cp /tmp/bc.bin "$OUT/bc1633/index.html" ;; esac
+done
+if [ -s "$OUT/bc1633/index.html" ]; then
+  log "--- index head:"
+  head -c 700 "$OUT/bc1633/index.html" | tr -d '\0' | tee -a "$LOG" | head -8
+  log "--- asset refs:"
+  grep -oaE '(src|href)="[^"]+"' "$OUT/bc1633/index.html" | head -16 | tee -a "$LOG"
+  i=0
+  for j in $(grep -oaE '(src|href)="[^"]+\.(js|json)[^"]*"' "$OUT/bc1633/index.html" | sed -E 's/(src|href)="//; s/"$//' | head -8); do
+    case "$j" in
+      http*) JU="$j" ;;
+      /*)    JU="https://d19dem2arvuavf.cloudfront.net$j" ;;
+      *)     JU="$B/$j" ;;
+    esac
+    i=$((i+1))
+    code=$(curl -m 25 -sS -A "$UA" -o "$OUT/bc1633/asset_$i.js" -w "%{http_code}" "$JU" 2>>"$LOG" || echo err)
+    log "--- asset $i: $JU -> $code ($(stat -c%s "$OUT/bc1633/asset_$i.js" 2>/dev/null || echo 0) B)"
+  done
+fi
+log "--- vendor + fairness sweep over assets:"
+for f in "$OUT"/bc1633/asset_*.js; do
+  [ -f "$f" ] || continue
+  log "  [$(basename "$f")] size=$(stat -c%s "$f")"
+  for pat in "provably" "serverSeed" "server_seed" "clientSeed" "client_seed" "combination" "sha512" "sha256" "hmac" "4503599627370496" "betconstruct" "BetConstruct" "crash" "Crash" "gameid" "play/bet" "history" "roundId" "sessionUuid" "multiplier"; do
+    hits=$(grep -oaE ".{45}${pat}.{95}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+log "--- API surface (read-only, unauthenticated):"
+for e in "/api/config" "/api/game/config" "/api/play/config" "/api/history" "/api/round/history" "/api/play/history" "/api/info" "/api/settings" "/api/state"; do
+  code=$(curl -m 12 -sS -A "$UA" -o /tmp/bcapi.bin -w "%{http_code}" "https://d19dem2arvuavf.cloudfront.net$e" 2>>"$LOG" || echo err)
+  log "GET $e -> $code : $(head -c 200 /tmp/bcapi.bin 2>/dev/null | tr -d '\0' | head -2)"
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
