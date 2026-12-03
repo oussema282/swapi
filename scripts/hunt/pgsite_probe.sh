@@ -132,6 +132,46 @@ log "--- game registry (numeric ids -> titles):"
 grep -oaE '[0-9]{2,4}:"[^"]{3,40}"' "$OUT"/popok/*.js 2>/dev/null | head -40 | tee -a "$LOG"
 grep -oaE '(title|name|gameName):"[^"]{3,40}"' "$OUT"/popok/*.js 2>/dev/null | head -40 | tee -a "$LOG"
 
+
+log ""
+log "=== phase 7: popok all-chunks formula hunt ==="
+mkdir -p "$OUT/pokchunks"
+# rebuild the chunk map from main.js (chunk_3.js) and fetch each chunk once
+python3 - <<'PY' > /tmp/chunkurls.txt
+import re
+s = open("/tmp/pgray/popok/chunk_3.js", encoding="utf-8", errors="replace").read()
+pairs = {}
+for m in re.findall(r'\{[0-9]+:"[a-f0-9]{8}"(?:,[0-9]+:"[a-f0-9]{8}")+\}', s):
+    pairs.update(dict(re.findall(r'(\d+):"([a-f0-9]{8})"', m)))
+for cid, h in sorted(pairs.items(), key=lambda x: int(x[0])):
+    print(f"https://resm5.pokgaming80.com/crashgames/static/js/{cid}.{h}.chunk.js {cid}")
+PY
+n=0
+while read -r u cid; do
+  [ -z "$u" ] && continue
+  code=$(curl -m 20 -sS -A "$UA" -o "$OUT/pokchunks/c$cid.js" -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  [ "$code" != "200" ] && log "chunk $cid -> $code"
+  n=$((n+1))
+  [ $n -ge 90 ] && break
+done < /tmp/chunkurls.txt
+log "fetched: $(ls "$OUT"/pokchunks/ 2>/dev/null | wc -l) chunks"
+log ""
+log "--- formula sweep over all chunks:"
+for f in "$OUT"/pokchunks/*.js; do
+  [ -f "$f" ] || continue
+  for pat in "sha-?512" "sha-?256" "hmac" "4503599627370496" "2\*\*52" "pow\(2,52\)" "provably" "serverSeed" "clientSeed" "combination" "crashPoint" "verifyRound" "checkFairness" "fairnessPopup" "roundHash" "gameHash"; do
+    hits=$(grep -oaE ".{45}${pat}.{95}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$(basename "$f") | $pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+log ""
+log "--- crash math candidates (floor/97/96/100 patterns):"
+grep -lE "4503599627370496|2\*\*52|pow\(2,52\)" "$OUT"/pokchunks/*.js 2>/dev/null | tee -a "$LOG"
+for f in $(grep -lE "4503599627370496|2\*\*52|pow\(2,52\)" "$OUT"/pokchunks/*.js 2>/dev/null); do
+  log "--- $(basename "$f") math context:"
+  grep -oaE ".{80}(4503599627370496|2\*\*52|pow\(2,52\)).{150}" "$f" | head -4 | tee -a "$LOG"
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
