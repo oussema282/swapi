@@ -90,6 +90,60 @@ for f in "$OUT"/*.bin; do
   done
 done
 
+
+log ""
+log "=== phase 4: DNS/SAN comparison (pg.asbet.org vs pg.pascalgaming.com) ==="
+for h in pg.asbet.org pg.pascalgaming.com; do
+  log "--- dig $h"
+  dig +short "$h" A 2>&1 | head -5 | tee -a "$LOG"
+  dig +short "$h" CNAME 2>&1 | head -3 | tee -a "$LOG"
+  log "--- TLS SAN $h"
+  timeout 15 bash -c "echo | openssl s_client -connect $h:443 -servername $h 2>/dev/null | openssl x509 -noout -ext subjectAltName 2>/dev/null" | head -6 | tee -a "$LOG"
+done
+
+log ""
+log "=== phase 5: OFFICIAL Pascal launcher harvest (pg.pascalgaming.com) ==="
+PK="9b0b0a92-f1a0-48e7-8fab-71b243140207"
+for u in \
+  "https://pg.pascalgaming.com/launch?gameId=30&mode=real&partnerKey=$PK&culture=en&token=token_155" \
+  "https://pg.pascalgaming.com/launcher/launch?gameId=30&mode=real&partnerKey=$PK&culture=en&token=token_155" \
+  "https://pg.pascalgaming.com/"; do
+  probe "$u"
+done
+HTMLF=""
+for f in "$OUT"/pg_pascalgaming_com*.bin; do
+  [ -f "$f" ] || continue
+  sz=$(stat -c%s "$f")
+  [ "$sz" -gt 3000 ] || continue
+  HTMLF="$f"; break
+done
+if [ -n "$HTMLF" ]; then
+  log "--- launcher HTML found: $HTMLF ($(stat -c%s "$HTMLF") bytes)"
+  grep -oaE '(src|href)="[^"]+"' "$HTMLF" | head -12 | tee -a "$LOG"
+  grep -oaE ".{40}(api|server|bet|token|gameId|partnerKey|websocket|wss).{80}" "$HTMLF" | head -8 | tee -a "$LOG"
+  i=0
+  for j in $(grep -oaE 'src="[^"]+\.js[^"]*"' "$HTMLF" | sed -E 's/src="//; s/"$//' | head -6); do
+    case "$j" in
+      http*) JU="$j" ;;
+      /*)    JU="https://pg.pascalgaming.com$j" ;;
+      *)     JU="https://pg.pascalgaming.com/$j" ;;
+    esac
+    i=$((i+1)); log "--- launcher JS $i: $JU"
+    curl -m 25 -sS -A "$UA" -o "$OUT/launcher_js_$i.js" "$JU" 2>>"$LOG" || true
+    [ -s "$OUT/launcher_js_$i.js" ] && log "    size $(stat -c%s "$OUT/launcher_js_$i.js")"
+  done
+  for f in "$OUT"/launcher_js_*.js; do
+    [ -f "$f" ] || continue
+    log "--- sigs $(basename "$f"):"
+    for pat in "api" "server" "bet" "balance" "cashout" "gameId" "partnerKey" "pascal" "wss" "launcher"; do
+      hits=$(grep -oaE ".{40}${pat}.{80}" "$f" 2>/dev/null | head -2)
+      [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+    done
+  done
+else
+  log "no launcher HTML captured"
+fi
+
 cd /tmp && zip -qr pfiles.zip pfiles 2>/dev/null
 log ""
 log "=== summary: $(find "$OUT" -type f | wc -l) files collected; pfiles.zip=$(stat -c%s /tmp/pfiles.zip 2>/dev/null || echo 0) bytes ==="
