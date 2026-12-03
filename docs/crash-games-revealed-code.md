@@ -36,3 +36,42 @@ architecture → run `history` mode on the game's history endpoint for the RTP-d
 Search frames for: `seed`, `hash`, `h`, `combination`, `commitment`, `crashPoint`, `coefficient`,
 `roundId`/`rid`. What you need per round: **the revealed seed/hash string + the displayed crash value**.
 Paste here or to Drive — I run the tool and give the engine verdict per title.
+
+## UPDATE (f30.1) — the crash vertical is PopOK Gaming (live capture + client teardown)
+
+**Evidence:** client chunk `webpackChunkpopok_crash_games` on CDN `resm5.pokgaming80.com`; WS protocol
+`{"command":"subscribe","data":{"action":"getCrashGame","id":711,"gameId":711,"gameMode":"real"},"cid":4}`;
+player session frame with `partnerId:3, externalId:489588, rate:1.082576669` (platform currency rate),
+`sessionToken`.
+
+**PopOK = SoftConstruct-owned B2B studio (licensed UK/MT/RO/SE/GE/BR, distributed via BetConstruct
+since 2021) — this vertical is a LICENSED integration, unlike the PG clone and the seedless blastoff
+crash.** But PopOK's "Avi" is their own Aviator clone (Spribe copyright complaint) — **"Avi" is NOT
+Spribe**; the Spribe formula test no longer applies to it.
+
+### gameId registry (extracted from main.js enum)
+AVI=711 · SEVEN_FLY=715 · FORTUNE_CRASH=712 · AVIAOZINHO=716 (partner list "Avinho R10") · BANTU_FLY=719 ·
+AIR223=718 · ELEPHANTSKY=717 · AVI_100=721 · ICHANCY_CRASH=724 · CRASH=702 & 705 · LUCKY_SPIN=701 ·
+HALLOWEEN=709 · MINES=615 · REDE_JUU=625.
+
+### Formula hunt result (CI, 84 client chunks fetched + parsed)
+No sha512/sha256/hmac/seed/combination/verifyRound code anywhere client-side. The fairness popup exists
+(`fairness-popup-holder`, burger menu) but the verifier is **server-side — PopOK's crash formula is NOT
+revealed code**. Reclassify all PopOK titles: BUCKET A → **BUCKET B′ (licensed provider, unpublished
+verifier)** — testable only by consistency audit, not recomputation.
+
+### PopOK consistency audit (what CAN be tested without the formula)
+Capture from the fairness popup / its API call, per round: the shown hash(es)/seed(s) + result. Then:
+1. **Seed/hash reuse** — same hash in 2 rounds = RNG broken (tool: `crash_seed_hunt.py hash` logs reuse).
+2. **Result-vs-hash consistency** — same hash must always yield the same result; a changed result with
+   identical hash = **edited outcome, provable without knowing the formula**.
+3. **Pre-round commitment** — if the round's hash is visible in WS frames BEFORE the bust, and the
+   fairness popup later shows the same hash, outcomes were committed pre-round (white flag). If the hash
+   appears only after, or differs, it's theater.
+4. **Distribution** — `history` mode: PopOK claims 96–97% base RTP on crash titles; implied RTP far below
+   = the operator or platform dials it down.
+
+### Stacks now identified on the partner platform (three distinct crash stacks)
+1. **PopOK crash platform** (pokgaming80.com CDN, WS getCrashGame) — licensed, formula unpublished, 96–97% claimed RTP.
+2. **blastoff.motd3333.com** (Express/Mongo) — gray seedless clone, measured RTP 60–78% (f29.1).
+3. Possibly more — any crash title whose frames match neither stack should be captured separately.
