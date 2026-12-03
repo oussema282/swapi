@@ -242,6 +242,45 @@ for u in \
   log "GET $u -> $code : $(head -c 260 /tmp/rs.bin 2>/dev/null | tr -d '\0' | head -3)"
 done
 
+
+log ""
+log "=== phase 10: kalamba math JSONs (games.kl.luckycdn.net) ==="
+for u in \
+  "https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json" \
+  "https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_91.json" \
+  "https://games.kl.luckycdn.net/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json" \
+  "https://games.kl.luckycdn.net/games/balloonodyssey-crash/index.html" \
+  "https://games.kl.luckycdn.net/games/balloonodyssey-crash/" \
+  "https://v.wrapper.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json" \
+  "https://games.kl.luckycdn.net/games/metadata/games.json" ; do
+  code=$(curl -m 15 -sS -A "$UA" -o /tmp/km.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- GET $u -> $code ($(stat -c%s /tmp/km.bin 2>/dev/null || echo 0) B)"
+  case "$u" in
+    *math*91.json) [ "$code" = 200 ] && cp /tmp/km.bin "$OUT/kalamba_math_91.json" ;;
+    *math*93.json) [ "$code" = 200 ] && { cp /tmp/km.bin "$OUT/kalamba_math_93.json"; log "MATH-93 SAVED:"; head -c 700 /tmp/km.bin | tr -d '\0' | tee -a "$LOG" | head -8; } ;;
+    *games.json)   [ "$code" = 200 ] && cp /tmp/km.bin "$OUT/kalamba_games.json" ;;
+  esac
+done
+if [ -s "$OUT/kalamba_math_93.json" ]; then
+  log "--- math_93 structure scan:"
+  python3 - <<'PY' >> "$LOG" 2>&1
+import json
+d = json.load(open("/tmp/pgray/kalamba_math_93.json"))
+def walk(o, p="", depth=0):
+    if depth > 3: return
+    if isinstance(o, dict):
+        for k, v in list(o.items())[:20]:
+            if isinstance(v, (dict, list)): walk(v, f"{p}.{k}", depth+1)
+            elif k.lower().find("rtp") >= 0 or k.lower().find("crash") >= 0 or k.lower().find("multiplier") >= 0 or k.lower().find("prob") >= 0:
+                print(f"  {p}.{k} = {str(v)[:80]}")
+    elif isinstance(o, list) and o:
+        walk(o[0], f"{p}[0]", depth+1)
+        print(f"  {p}: list[{len(o)}]")
+print("top keys:", list(d.keys())[:15])
+walk(d)
+PY
+fi
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
