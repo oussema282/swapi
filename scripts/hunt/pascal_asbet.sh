@@ -174,6 +174,36 @@ fi
 curl -m 20 -sS -A "$UA" -o "$OUT/launcher/manifest.json" "https://pg.pascalgaming.com/launcher/manifest.json" 2>>"$LOG" || true
 log "manifest: $(head -c 400 "$OUT/launcher/manifest.json" 2>/dev/null | tee -a "$LOG")"
 
+
+log ""
+log "=== phase 7: enumerate game-client chunks + math sweep ==="
+mkdir -p "$OUT/chunks"
+found=0
+for n in $(seq 0 150); do
+  for base in "https://pg.pascalgaming.com/launcher/static/js" "https://pg.pascalgaming.com/static/js"; do
+    u="$base/$n.b5a12170.chunk.js"
+    code=$(curl -m 12 -sS -A "$UA" -o /tmp/chk.bin -w "%{http_code}" "$u" 2>/dev/null || echo err)
+    if [ "$code" = "200" ] && [ -s /tmp/chk.bin ]; then
+      sz=$(stat -c%s /tmp/chk.bin)
+      cp /tmp/chk.bin "$OUT/chunk_$n.js"
+      log "chunk $n: $sz bytes ($u)"
+      found=$((found+1))
+      break
+    fi
+  done
+  [ $found -ge 40 ] && break
+done
+log "chunks found: $found"
+log ""
+log "--- instant-game math sweep over chunks:"
+for pat in "provably" "serverSeed" "clientSeed" "nonce" "sha256" "hmac" "multiplier" "cashout" "minesCount" "minePositions" "crashPoint" "houseEdge" "game-hello" "command-play"; do
+  log "  [$pat]"
+  for f in "$OUT"/chunk_*.js; do
+    hits=$(grep -oaE ".{40}${pat}.{80}" "$f" 2>/dev/null | head -1)
+    [ -n "$hits" ] && log "    $(basename "$f"): $(echo "$hits" | cut -c1-150)"
+  done
+done
+
 cd /tmp && zip -qr pfiles.zip pfiles 2>/dev/null
 log ""
 log "=== summary: $(find "$OUT" -type f | wc -l) files collected; pfiles.zip=$(stat -c%s /tmp/pfiles.zip 2>/dev/null || echo 0) bytes ==="
