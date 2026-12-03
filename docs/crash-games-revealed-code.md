@@ -201,3 +201,45 @@ exact crash-curve analysis per model.
 5. **Kalamba/Oryx crash+slots** (licensed content, anonymous .click delivery) — **catalog pinned at 93–94%
    (one 80%) vs published 96–97%; low crash models live in production** — Tier-B RTP-version abuse,
    self-evidenced in telemetry/stats/metadata.
+
+## UPDATE (f30.5) — STACK 6: Spaceman (Pragmatic Play) via PRELIVE tunneling on forzza1.com
+
+**Capture (user, Reqable + screenshot):** Spaceman loads on **forzza1.com/en/home** (another brand domain
+in the ecosystem) with all game traffic on `prelive0.pragmaticplaylive.net`, `prelive0-static.…`,
+`wss://prelive0-gs2.pragmaticplaylive.net/game?JSE…`, wallet calls `/api/wallet/bal…` on the same host.
+History API returns multiplayer crash rounds (`gameType:0000000000000013`, `gameId` 5216xxx02,
+`betCount/playerCount/playerWinCount`, `gameResult` = crash multiplier). CloudFront (MRS52 pop) + nginx +
+AWSALB; CORS for `prelive0-static.pragmaticplaylive.net`.
+
+### Verdict: authentic PP math on PP's STAGING environment — gray DELIVERY, white MATH
+1. **Math = authentic Pragmatic (153 rounds tested):** instant bust 3.9% (fair ≈3.5% for PP's official
+   Spaceman RTP 96.5%), all per-target z-scores within ±1 (implied RTP 78–131% noise-centered on 96.5%),
+   tail to 529.66× with the real 5000× cap intact. NOTHING dialed — the RNG is PP's own.
+2. **Infrastructure = real PP:** `prelive0-*` are PP-owned domains (phone validated PP's TLS cert;
+   Google-indexed launch URLs exist for `prelive0-static.pragmaticplaylive.net` with test casino
+   `ppcdk00000001308`, userId `ppc…`, `gametype=spaceman` — PP's unified crash platform incl.
+   Big Bass Crash).
+3. **Delivery = gray (the prelive tunnel):** `prelive` = PP's **pre-production/staging** environment.
+   Licensed real-money operators integrate through production domains with PP-issued operator credentials;
+   no production ever runs on prelive0. A real-money brand (forzza1) serving Spaceman from PP's staging
+   stack — with in-game wallet/balance calls against the same prelive host — is the **PP demo/prelive
+   tunneling pattern** (f20 studied this class for our own stack; found in the wild here).
+
+### Consequences
+- Players **cannot** manipulate outcomes (PP servers authoritative + fair) — this vertical also does not
+  support the "players manipulating wins" theory.
+- The operator has **no PP contract** for this content: real deposits are collected by the brand while the
+  game runs in a test environment; "winnings" are settled off-book by the operator's own wallet bridge;
+  **zero provider or regulatory recourse** for players; PP treats it as test traffic and can kill the
+  tunnel at any time (and does).
+- Exposure: licensing/regulatory fraud (real-money play on staging infra), abrupt game loss when PP revokes
+  the prelive access, and an audit trail — these captures.
+
+### Stack map (final, 6 stacks / 7 brand domains)
+1. asbet native — Hacksaw Speed Crash (licensed white)
+2. PopOK crash platform (licensed white, verifier unpublished)
+3. PG Soft clone platform (GRAY class F)
+4. blastoff Express/Mongo crash (GRAY, measured RTP 60–78%)
+5. Kalamba/Oryx crash+slots (licensed content, catalog pinned 93–94%/80%, low crash models live — Tier B)
+6. **Pragmatic Spaceman via prelive0 tunnel on forzza1.com (white math, GRAY delivery — staging-environment tunneling)**
+Brand domains seen: asbet.org · forzza1.com · udwz84qia.com · 6ecx86d1g.com · motd3333.com · wt2ft14w.click · pokgaming80.com/luckycdn.net (vendor CDNs).
