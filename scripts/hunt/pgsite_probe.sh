@@ -66,6 +66,25 @@ for u in \
   log "HTTP $code  $(head -c 400 /tmp/api.bin 2>/dev/null | tr -d '\0' | tee -a "$LOG" | head -4)"
 done
 
+
+log ""
+log "=== phase 5: blastoff crash platform (motd3333.com) ==="
+for u in \
+  "https://blastoff.motd3333.com/api/game/history" \
+  "https://blastoff.motd3333.com/api/game/current" \
+  "https://blastoff.motd3333.com/api/game/config" \
+  "https://blastoff.motd3333.com/api/config" \
+  "https://blastoff.motd3333.com/api/status" \
+  "https://blastoff.motd3333.com/api/user" \
+  "https://blastoff.motd3333.com/api/agents" \
+  "https://blastoff.motd3333.com/api-docs" \
+  "https://blastoff.motd3333.com/" ; do
+  code=$(curl -m 15 -sS -A "$UA" -o /tmp/bl.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- GET $u -> $code"
+  log "HDRS: $(curl -m 15 -sSI -A "$UA" "$u" 2>>"$LOG" | grep -iE "^(HTTP|x-powered|access-control|server|content-type)" | tr '\n' ' ' | head -c 300)"
+  head -c 500 /tmp/bl.bin 2>/dev/null | tr -d '\0' | tee -a "$LOG" | head -6
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
