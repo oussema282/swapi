@@ -31,50 +31,52 @@ probe(){
   fi
 }
 
-log "=== phase 1: host probes ==="
+log "=== phase 1: live host probes (confirm CF block) ==="
 probe "https://pg.asbet.org/"
-probe "https://pg.asbet.org/robots.txt"
-probe "https://pg.asbet.org/api/"
-probe "https://pg.asbet.org/casino/"
-probe "https://pg.asbet.org/launch?gameId=30&mode=real&partnerKey=probe&culture=en&token=token_155"
-probe "https://pg.asbet.org/launcher/launch?gameId=30&mode=real&culture=en"
-probe "https://pg.asbet.org/index.php"
-probe "https://pg.asbet.org/games/"
-probe "https://pg.asbet.org/games/GoldenTree/"
-probe "https://pg.asbet.org/game/GoldenTree/server"
-probe "https://pg.asbet.org/html5Game.php?gameName=GoldenTree"
-probe "https://asbet.org/"
 probe "https://www.asbet.org/"
 
 log ""
-log "=== phase 2: main-site bundle signature sweep ==="
-HTML="$OUT/www_asbet_org.bin"
-if [ -s "$HTML" ]; then
-  grep -oaE '(src|href)="[^"]*\.(js|css)[^"]*"' "$HTML" | head -8 | tee -a "$LOG"
-  B=$(grep -oaE '(src|href)="[^"]*/assets/[^"]*\.js[^"]*"' "$HTML" | head -1 | sed -E 's/^(src|href)="//; s/"$//')
-  log "bundle ref: $B"
-  if [ -n "$B" ]; then
-    case "$B" in
-      http*) BU="$B" ;;
-      /*)    BU="https://www.asbet.org$B" ;;
-      *)     BU="https://www.asbet.org/$B" ;;
-    esac
-    log "--- bundle: $BU"
-    curl -m 25 -sS -A "$UA" -o "$OUT/bundle.js" "$BU" 2>>"$LOG" || true
-    if [ -s "$OUT/bundle.js" ]; then
-      log "bundle size: $(stat -c%s "$OUT/bundle.js")"
-      for pat in "pascal" "Pascal" "pg\\." "pgasbet" "partnerKey" "launchToken" "gameService" \
-                 "gameConfig" "html5Game" "server\\.php" "gs2c" "PragmaticLib" "GoldenTree" \
-                 "mines" "Mines" "casinoAPI" "game-launch" "/launch\\?" "betconstruct" "BetConstruct"; do
-        hits=$(grep -oaE ".{50}${pat}.{90}" "$OUT/bundle.js" | head -3)
-        if [ -n "$hits" ]; then
-          log "--- signature [$pat]:"
-          echo "$hits" | tee -a "$LOG"
-        fi
-      done
-    fi
+log "=== phase 1b: cloudscraper attempt ==="
+pip install -q cloudscraper 2>/dev/null || pip install -q --break-system-packages cloudscraper 2>/dev/null
+python3 - <<'PY' >> "$LOG" 2>&1
+try:
+    import cloudscraper
+    s = cloudscraper.create_scraper(browser={'browser':'chrome','platform':'windows','desktop':True})
+    for u in ("https://pg.asbet.org/", "https://pg.asbet.org/launch?gameId=30&mode=real&culture=en"):
+        try:
+            r = s.get(u, timeout=30)
+            print(f"[cloudscraper] {u} -> {r.status_code} len={len(r.text)}")
+            print(r.text[:600])
+            if r.status_code == 200 and len(r.text) > 5000:
+                open("/tmp/pfiles/scraper_" + u.split('/')[-1][:20].replace('?','_').replace('&','_') + ".html", "w").write(r.text)
+        except Exception as e:
+            print(f"[cloudscraper] {u} EXC {e}")
+except ImportError:
+    print("[cloudscraper] not installed")
+PY
+
+log ""
+log "=== phase 2: archived main-site bundle sweep (Wayback) ==="
+for pair in "2024:https://web.archive.org/web/20240717020143id_/https://www.asbet.org/assets/index-5960472b.js" \
+            "2025:https://web.archive.org/web/20250823173703id_/https://www.asbet.org/assets/index-L9ORCYYt.js"; do
+  tag="${pair%%:*}"; url="${pair#*:}"
+  log "--- archived bundle $tag: $url"
+  curl -m 60 -sSL -A "$UA" -o "$OUT/bundle_$tag.js" "$url" 2>>"$LOG" || true
+  if [ -s "$OUT/bundle_$tag.js" ]; then
+    log "size: $(stat -c%s "$OUT/bundle_$tag.js")"
+    for pat in "pascal" "Pascal" "pgasbet" "pg\\.asbet" "partnerKey" "launchToken" "gameService" \
+               "gameConfig" "html5Game" "server\\.php" "gs2c" "GoldenTree" "Mines" \
+               "casinoAPI" "game-launch" "/launch\\?" "betconstruct" "BetConstruct" "casino\\." "games\\."; do
+      hits=$(grep -oaE ".{60}${pat}.{100}" "$OUT/bundle_$tag.js" | head -3)
+      if [ -n "$hits" ]; then
+        log "--- signature [$pat]:"
+        echo "$hits" | tee -a "$LOG"
+      fi
+    done
+  else
+    log "download failed/empty"
   fi
-fi
+done
 
 log ""
 log "=== phase 3: pg-host collected file signatures ==="
