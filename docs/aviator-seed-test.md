@@ -73,3 +73,26 @@ automates): `subscriptions` `x-client-trace-id` `balance` `mutations` `bet_slip`
 - `scripts/audit/aviator_seed_verify.py` — verifier + reuse/edited-outcome detector (pure stdlib)
 - Sources: betproof-app/aviator-round-verifier (README + verify.mjs, 2026-09-23), 634396b/stakebot,
   f27 exposure matrix.
+
+## 7. LIVE CAPTURE VERDICT — the partner's Aviator is a gray clone (f29.1)
+
+**Captured by the user via Reqable** (bet API + public history), CI-probed 2026-12-03:
+
+| Evidence | Finding |
+|---|---|
+| Host | `https://blastoff.motd3333.com` — **third anonymous domain** (after udwz84qia.com, 6ecx86d1g.com) |
+| Fairness | **No serverSeed / clientSeed / hash / commitment anywhere** — in bet placement, cashout, or history responses. Neither Spribe nor Aviator Studio. |
+| Stack | `x-powered-by: Express`, Mongoose documents (`_id`, `__v: 0`), wildcard CORS `*`, JWT-style gate ("No Token Provided" on unauthenticated probe), default Express 404s |
+| Architecture | `operatorId: "8888"`, sequential `roundId`s (278958052 → 278958224), `odds:"0"` strings, status PLACED→CASHOUT — outcome is an uncommitted server-side number; any round can be edited retroactively |
+| History distribution (n=100, `/api/game/history`) | instant bust 1.00×: **10%** (fair ≈3.9%, z=+3.15) · implied RTP: 1.5×→**78%**, 2×→**70%**, 3×→**63%**, 5×→**70%**, 10×→**60%** — vs Spribe's 97% · top round 33.88× |
+
+**Verdict: gray crash clone with dialed-down RTP (~60–78%) and zero provable fairness.** The platform
+decides every round server-side with no cryptographic commitment — "player manipulation" is neither
+needed nor provable here; the only party who can manipulate outcomes is the platform itself.
+The partner **cannot** audit disputes: with no committed seeds there is no way to verify any round,
+ever. Recommended demand to the upstream: round-level seed commitment + history RTP, or drop the
+provider. Statistical monitoring per f27 §3 remains the only defense.
+
+Remaining phone test (optional): open the game's WebSocket in Reqable → Frames and check whether any
+frame carries the round's crash value before the visual bust (leak check) and whether bets are plain
+unauthenticated messages (bot-ability check).
