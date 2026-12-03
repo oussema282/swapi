@@ -75,3 +75,31 @@ Capture from the fairness popup / its API call, per round: the shown hash(es)/se
 1. **PopOK crash platform** (pokgaming80.com CDN, WS getCrashGame) — licensed, formula unpublished, 96–97% claimed RTP.
 2. **blastoff.motd3333.com** (Express/Mongo) — gray seedless clone, measured RTP 60–78% (f29.1).
 3. Possibly more — any crash title whose frames match neither stack should be captured separately.
+
+## UPDATE (f30.2) — the partner's OWN crash game: Hacksaw "Speed Crash" on asbet.org
+
+**Capture:** bet request `POST https://d19dem2arvuavf.cloudfront.net/api/play/bet`
+`{"seq":2,"sessionUuid":"…","bets":[{"betAmount":"80","customData":{"multiplier":2}}],…}` with launch URL
+`/1633/1.35.0/index.html?…&lobbyurl=games.asbet.org/GoToHome?Id=m.asbet.org/en/casino/slots/406/CrashGames
+&currency=TND&partner=betconstruct&env=…/api`.
+
+**CI teardown of the client:**
+- `<title>Speed Crash</title>`, assets `casino/hacksaw-casino.min.js` + `ui/hacksaw-ui.min.js` → vendor =
+  **Hacksaw Gaming** (licensed MGA/UKGC-class provider; build carries Colombia Coljuegos certification links).
+- Architecture: REST RGS — `rgs_url + "/play/bet"` with `seq` (sequence/idempotency counter), `sessionUuid`,
+  `bets[]`, auto-cashout as `customData.multiplier`, `offerId/promotionId` bonus fields.
+- **No fairness seeds client-side** (no sha512/hmac/serverSeed/combination/2^52 anywhere) — Hacksaw does not
+  publish a provable-fair formula; RNG is lab-certified. Outcome arrives as RGS response events.
+- Unauthenticated API surface: none (all read endpoints 404; `/play/bet` requires the session token).
+
+**Verdict:** asbet.org's native crash vertical is a **licensed Hacksaw delivery** — same class as PopOK
+(consistency/statistical audit only, no recomputation possible). Positive hardening signals worth noting:
+`seq` idempotency and per-session tokens.
+
+### Full stack map of the partner ecosystem (final, f30.2)
+| Stack | Host | Vendor | Class | Audit mode |
+|---|---|---|---|---|
+| asbet.org native | d19dem2arvuavf.cloudfront.net, /api/play/bet | **Hacksaw** (Speed Crash, 1633) | licensed white | statistics only |
+| Crash platform A | pokgaming80.com (WS getCrashGame) | **PopOK** (Avi 711, Seven Fly 715, AviaoZinho 716…) | licensed white, verifier unpublished | consistency audit |
+| PG platform | udwz84qia.com / 6ecx86d1g.com (web-api/game-proxy) | **PG clone** (own k8s game-service-proxy, obfuscated clients) | gray class F | f28 fingerprints |
+| Crash platform B | blastoff.motd3333.com (Express/Mongo, operatorId 8888) | seedless gray crash clone | gray | **measured RTP 60–78%** |
