@@ -3,6 +3,8 @@ on:
   push:
     branches: [arena/01a0cba2-swapi]
     paths:
+      - 'scripts/hunt/pgsite_probe.sh'
+      - 'scripts/hunt/pascal_asbet.sh'
       - 'scripts/hunt/diag.sh'
       - 'scripts/hunt/diag_pp.sh'
       - 'scripts/hunt/diag_pp2.sh'
@@ -16,6 +18,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: pg platform client-hash probe
+        run: bash scripts/hunt/pgsite_probe.sh
       - name: trace demo asset chain
         run: |
           bash scripts/hunt/diag.sh
@@ -37,6 +41,8 @@ jobs:
           mkdir -p /tmp/logpush && cd /tmp/logpush && rm -rf .git
           git init -q -b diag-log
           cp /tmp/diag.log . 2>/dev/null || echo "no diag.log" > diag.log
+          cp /tmp/pgray.log . 2>/dev/null || echo "no pgray.log" > pgray.log
+          cp /tmp/pgray.zip . 2>/dev/null || true
           git config user.email "log@bot" && git config user.name "logbot"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git add -A
