@@ -46,3 +46,17 @@ clients it loads. Any local Pascal-games offering therefore means (a) our own pr
 - `scripts/hunt/pascal_asbet.sh` — reusable 4-phase probe (live/CF, cloudscraper, DNS/SAN, launcher chain)
 - Hunt logs relayed via the `diag-log` branch (CI runs 47054893576, 47055533527, 47056061581, 47056641889)
 - No attempt made (or needed) to defeat Cloudflare on the licensed operator's host.
+
+## Addendum — instant-game math exposure audit (chunk sweep, final)
+
+- Launcher `main.js` keyword sweep: **provably 0, fairness 0, serverSeed 0, clientSeed 0, sha256 0, hmac 0,
+  verifyHash 0**. All "multiplier/mines/wheel/dice" hits are UI display, replay-card fields and PixiJS
+  particle-animation code — no outcome math, no RNG mapping, no multiplier ladders.
+- Game-client chunk enumeration: `static/js/{0..60}.b5a12170.chunk.js` on both bases ± Referer → **404**;
+  the launcher is a single self-contained bundle (2,458,097 B js + 438,762 B css, CF HIT). Game clients are
+  served per-session from Pascal's CDN (per `launchInfo`), not from public paths.
+- Conclusion: in the partner delivery (pg.asbet.org = official launcher infra) **no instant-game math is
+  revealed anywhere client-side**. Outcomes are computed on SoftConstruct servers (MGA/GLI RNG) and arrive
+  as protocol messages (`game-hello`, `configure`, `balance-update`, `bet-update`, `win-update`,
+  `command-play`). The "provably fair" label means post-round seed/hash pairs for player verification —
+  transparency of randomness, not exposure of math (ladders/RTP configs stay server-side).
