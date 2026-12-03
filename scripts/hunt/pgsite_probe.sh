@@ -281,6 +281,24 @@ walk(d)
 PY
 fi
 
+
+log ""
+log "=== phase 10b: kalamba CDN redirect chain (follow + reveal target) ==="
+for u in \
+  "https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json" \
+  "https://games.kl.luckycdn.net/games/metadata/games.json" ; do
+  log "--- $u"
+  log "Location: $(curl -m 15 -sSI -A "$UA" "$u" 2>>"$LOG" | grep -i "^location" | head -1)"
+  code=$(curl -m 25 -sSL -A "$UA" -H "Referer: https://v.wrapper.kl.luckycdn.net/" -o /tmp/kf.bin -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "followed -> $code ($(stat -c%s /tmp/kf.bin 2>/dev/null || echo 0) B)"
+  case "$u" in
+    *math_93.json) [ "$code" = 200 ] && { cp /tmp/kf.bin "$OUT/kalamba_math_93.json"; head -c 600 /tmp/kf.bin | tr -d '\0' | tee -a "$LOG" | head -6; } ;;
+    *games.json)   [ "$code" = 200 ] && { cp /tmp/kf.bin "$OUT/kalamba_games.json"; log "catalog bytes: $(stat -c%s "$OUT/kalamba_games.json")"; } ;;
+  esac
+done
+[ -s "$OUT/kalamba_math_93.json" ] && { log "--- math_93 keys:"; head -c 2000 "$OUT/kalamba_math_93.json" | tr -d '\0' | tee -a "$LOG" | head -20; }
+[ -s "$OUT/kalamba_games.json" ] && { log "--- catalog RTP census:"; grep -o '"rtpValue":"[0-9]*"' "$OUT/kalamba_games.json" | sort | uniq -c | sort -rn | tee -a "$LOG"; }
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
