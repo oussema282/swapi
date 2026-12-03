@@ -111,5 +111,5 @@ user/agent — so "players manipulating wins" is almost certainly **platform-sid
 Final per-game confirmation: capture 5–10 `/v2/Spin` response bodies and check the f28 fingerprints
 (constant `hashr`/`sid`, `wc` 31/17, ≤483 distinct win values, hit rate pinned at the dial).
 
-Artifacts: `assets/pgsite-udwz/ft126-index.html` (sha256 4a91b4bd7b56109d — site's FT client bundle),
+Artifacts: `assets/pgsite-udwz/ft126-index.html` (sha256 eee037c379d7cbfd — site's FT client bundle),
 CI probe `scripts/hunt/pgsite_probe.sh`, relayed via `diag-log` (run 47066371745).
