@@ -1,0 +1,75 @@
+# Spribe Mines — wire protocol decoded & demo capture audit (f33.1)
+
+**Capture:** `555.txt` (Reqable flattened HAR, 15 WebSocket frames) · decoded by `scripts/audit/spribe_har_decode.py`
+
+## Verdict
+
+The capture is **genuine Spribe — but it is Spribe's own demo platform, not the partner's production integration**:
+
+| Artifact | Value |
+|---|---|
+| WebSocket endpoint | `wss://app-demo.spribegaming.com/BlueBox/websocket` |
+| Origin | `https://turbo.spribegaming.com` |
+| Edge | CloudFront `MRS53-P4` (same POP as the launcher HTML) |
+| Jurisdiction | `CW` (Curaçao) |
+| Client / wire API | `2.1.53-rc` / `1.8.4` (cl=JavaScript) |
+| User | `demo_34492` (userId 2065007), login `70796&&demo`, balance 30 000 demo credits |
+| Auth tokens | `8qNvU99…` (32 hex), sessionToken `1524a544…` (64 hex), tk `a4c4e8bf6355029faffaa76806fdc212` |
+
+Partner identification (operator slug via `app-config.spribegaming.com/single-connector/{op}`) is still pending the launcher URL — 12 guessed slugs all returned `Operator not found`.
+
+## Round decoded (5×5 grid, 3 mines, bet 0.30 USD)
+
+| t | dir | message | payload |
+|---|---|---|---|
+| 0.000 | C→S | hello | api 1.8.4, cl JavaScript |
+| 0.247 | S→C | auth ack | ct 1024, ms 500000, tk a4c4e8bf…, aph 0 |
+| 0.287 | C→S | auth | zn=mines, un=70796&&demo, token, sessionToken, jurisdiction CW |
+| 1.685 | S→C | session | rs 0, zn mines, rl[game meta], id 679672 |
+| 1.697 | S→C | gameConfig (zlib, 3917 B) | coefficients mines 1–20, defaultMinesAmount 3, maxBet 100, betPrecision 2, balance 30000, gameList [dice, plinko, goal, hi-lo, mines, keno, mini-roulette, hotline, balloon], pingIntervalMs 15000 |
+| 7.253 | C→S | **betHandler** | clientSeed `346e39e9c46e63448773`, bet 0.3, minesAmount 3 |
+| 7.824 | S→C | betResponse | code 200, multiplier 1.0, nextTile 1.1, cashout 0.3, balance 29999.7 |
+| 11.77 | C→S | openCellHandler | row 5, column 3 |
+| 12.25 | S→C | openCellResponse | cell 23 safe, nextTile 1.25, cashout 0.33 |
+| 13.56 | C→S | openCellHandler | row 4, column 4 |
+| 13.84 | S→C | openCellResponse | cell 19 safe, nextTile 1.44, cashout 0.37 |
+| 15.39 | C→S | cashOutHandler | — |
+| 15.81 | S→C | cashOutResponse | win 0.37 (multiplier 1.25 = coefficientSum), balance 30000.07, **mines revealed: cells 22, 25, 10** |
+| 16.8 / 18.7 | both | ping/pong | a=29 |
+
+Ledger exact: 30000 → 29999.7 (−0.3 bet) → 30000.07 (+0.37 win).
+
+## Math — verified fair, RTP 97.00%
+
+* Grid 5×5 = 25 tiles; 1-based cell number = `(row − 1) × 5 + col`.
+* Multiplier after k safe picks with M mines: `Π_{i=0..k−1} (25−i)/(25−M−i) × 0.97`, **floored to 2 decimals**.
+* The `gameConfig.coefficients` object ships tables for **every mines count 1–20**; all 22 entries of the mines=3 table (1.10, 1.25, 1.44, 1.67, … 557.75, 2231.00) match `floor(fair × 0.97, 2)` exactly; all 20 tables have ratio-to-fair median 0.9697–0.9700 (2-dp truncation noise only). → **uniform 3% house edge, matches Spribe's published 97% RTP**.
+* Observed round values match the table: nextTile 1.1 / 1.25 / 1.44 = table k=1..3 ✓; cashout = `floor(bet × multiplier, 2)` ✓.
+* **`nextTile` is the next pick's multiplier, not a safe-tile leak** — proven by exact paytable match.
+* Demo config flags: `isRtpPerMode = 0`, `isShowRtp = 0`.
+
+## Wire grammar ("BGS" tagged format)
+
+```
+frame     : [0x80 0x00 len:u8] envelope            (large frames: 3-byte hdr + zlib body)
+envelope  : [0x12][count:u16be]{fields}            (c / a / p)
+field     : [0x00][len:u8][name][type][value]
+types     : 01 bool:1        02 int8:1     03 int16be:2   04 int32be:4
+            05/06 u64be:8    07 float64be:8   08 string:[u16be len]+bytes
+            0c int32-array:[u16 count][n×i32be]      0f f64-array:[u16 count][n×f64be]
+            10 string-array:[u16 count][n×(u16 len+bytes)]
+            11 list:[u16 count] + items (12-objects or bare typed values)
+            12 object:[u16 count] + fields
+```
+
+## Fairness — what this proves and what it can't
+
+* **Client seed is client-chosen and sent with the bet** (`clientSeed` in betHandler) → Spribe's provably-fair input flow is confirmed for Mines; the server combines it with its own (hidden) server seed to derive the mine layout, revealed only at round end (cashOut response).
+* These frames contain **no server seed or hash** — that material appears only in the in-game fairness modal (`canCheckFairness`, once per round). A modal capture is required to verify derivation.
+* Demo platform only: nothing here constrains any operator's production configuration.
+
+## Production verification plan (partner Aviator / Mines)
+
+1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
+2. Capture one production round **plus the fairness modal** (server seed / hashes / combination) → run `scripts/audit/aviator_seed_verify.py` for Aviator (`h = SHA-512(server+c1+c2+c3)`, first 13 hex, C=97; Studio variant order + C=96 auto-tested) — Mines derivation to be added once modal fields are known.
+3. Any future Spribe WS HAR decodes instantly: `python3 scripts/audit/spribe_har_decode.py capture.txt`.
