@@ -113,6 +113,21 @@ Seed check: mines {1,2,13} match **none** of the 6 old seed-pair batteries (S1/S
 
 Pending: (a) revealed new server seed; (b) full `turbo/hoco2v…` config URL (tap the request → copy) → operator identification via CI `single-connector/{op}` probe.
 
+## f33.4 — fixed-client-seed test protocol
+
+Question: does fixing the client seed (instead of random each round) change anything?
+
+* **Game math: no.** RTP (97%), paytables, and mine uniformity are seed-value-independent. A fixed client seed neither helps nor hurts expected returns.
+* **Fairness: safe, provided the commitment chain is checked.** Spribe publishes the *next* server seed hash before the round (observed: `5b1d2043…` shown while `569cd50e…` was active) — the server seed is therefore committed *before* the player fixes the client seed, so the server cannot tailor a seed to a known fixed client seed. Protection holds as long as each round's pre-shown hash is recorded and later matched to the revealed seed.
+* **Verification: stronger.** With a constant client seed the game becomes a controlled experiment:
+  1. Server seed rotates each round (expected) → each round verifies independently: `sha256(revealed) == pre-shown hash` (no switching) AND `F(revealed, fixedC) == mines` (derivation). Two independent passes ⇒ coincidence odds (1/2300)² ≈ 1-in-5.3M.
+  2. Same revealed server seed twice + same fixed client seed + **different** mines ⇒ a hidden counter (nonce) input exists → extend the battery with `clientSeed:nonce` message formats (GitHub-kit style `:nonce:cursor`).
+  3. Same seed pair + **identical** mines ⇒ pure (S,C) derivation, no nonce.
+* **Resolves the f33.1 puzzle:** round 1's modal client seed (`cfd76a87…`) ≠ the wire bet's `clientSeed` field (`346e39e9…`). A fixed client seed (or one Reqable HAR covering bet frames + the same round's fairness modal) determines definitively whether the modal's "client seed" is session-level or the per-bet field.
+* Fixed client seed still does **not** enable prediction: the active server seed is hidden until round end.
+
+Protocol: set a fixed client seed in the UI (if offered) → play 2–3 rounds at constant mines count → record per round: mines count, revealed positions, pre-shown next-server-hash, revealed server seed, client seed shown. Ideal capture: Reqable recording during one round + fairness modal opened on that same round.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
