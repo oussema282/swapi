@@ -171,6 +171,24 @@ CI phase 14 (run 47414704486) fetched ~740 KB of that client (launcher 23 KB, en
 
 **Optional next:** capture the `features?...partnerId=1172` HTTP response body (runtime partner config — theme/odds/base URLs); CI phase 15 could attempt per-operator config chunks (2595 = betgit turbomines) from the CDN.
 
+## f33.8 — "AI cracked Spribe server logic" claim assessment
+
+Claim circulating: AI + reverse-engineering tools cracked Spribe's server logic. Assessed against our own f33.1–f33.7 evidence, there are three distinct claim levels:
+
+| Level | Status | Our evidence |
+|---|---|---|
+| L1 — recover the RNG **formula** via RE | **TRUE, and we did it ourselves** | Mines: `HMAC-SHA256(server, client+"|"+server)` → u32 → Fisher-Yates (234-battery match, f33.2). Aviator: SHA-512(server+c1+c2+c3), C=97 (betproof-published, verified vs 6 rounds). Formula recovery needs only modal seeds + revealed outcomes — no server access. |
+| L2 — verify rounds **post-hoc** | **TRUE, tooling built** | `spribe_mines_seed_verify.py` + `aviator_seed_verify.py`; commitment chain check (pre-shown next-hash → revealed seed). |
+| L3 — **predict rounds before reveal** | **NOT demonstrated; architecture resists it** | Server seed: 256-bit hex, never crosses the wire (f33.1 brute test: all visible tokens × 3 shuffles × 4 formats = 0 hits); rotation observed (round 3 ran on a seed ≠ S1/S2, committed beforehand by hash 5b1d2043…); paytables ship in client but outcomes are server-derived. |
+
+**Conclusion:** any credible "crack" claim is L1 (formula recovery — public knowledge for Aviator since betproof, and trivially reproducible for Mines with one modal capture) or a predictor scam (f30 landscape: sells "verified past rounds" — trivial with revealed seeds, impossible for futures). A REAL break exists only if seed hygiene fails:
+
+1. **Seed reuse without rotation** — if a revealed server seed repeats across rounds while the operator has not forced rotation, all subsequent rounds under it become computable in advance by anyone holding the formula (L1) + the revealed seed. This is the only realistic "prediction" mechanism. Detection: log revealed seeds per round — repeats = red flag. Our verifier computes predicted layouts per (S,C) pair to test it.
+2. **Commitment not enforced** — pre-shown hash doesn't match the revealed seed ⇒ operator picked seeds after seeing bets. Detection: sha256(revealed) == pre-shown hash each round.
+3. **Client-side settlement** (the spinxpress Tower Rush pattern, f33.7) — only on gray clone deliveries, not real Spribe.
+
+Open item that decides the rotation cadence (per-round vs per-session server seed): paste round-3's revealed server seed + one same-round HAR+modal capture. If per-session: after the FIRST reveal the remaining session rounds are computable — that is what "cracked" claims exploit when true; if per-round (current evidence): prediction is structurally blocked and all such claims are noise.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
