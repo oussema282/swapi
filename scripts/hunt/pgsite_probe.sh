@@ -344,6 +344,32 @@ log "--- aviator-next client shell (public static):"
 code=$(curl -m 15 -sS -A "$UA" -o /tmp/an.bin -w "%{http_code}" "https://aviator-next.spribegaming.com/" 2>>"$LOG" || echo err)
 log "GET aviator-next/ -> $code ($(stat -c%s /tmp/an.bin 2>/dev/null || echo 0) B)"
 head -c 300 /tmp/an.bin 2>/dev/null | tr -d '\0' | tee -a "$LOG" | head -3
+log ""
+log "=== phase 13: aviator-next bundle -> operator plumbing ==="
+mkdir -p /tmp/anb && cp /tmp/an.bin /tmp/anb/index.html 2>/dev/null
+grep -oaE '(src|href)="[^"]+\.(js|css)"' /tmp/anb/index.html 2>/dev/null | sed 's/.*="//;s/"$//' | sort -u > /tmp/anb/assets.txt
+log "--- assets: $(paste -sd, /tmp/anb/assets.txt 2>/dev/null)"
+i=0
+while read -r p; do
+  case "$p" in /*) u="https://aviator-next.spribegaming.com$p";; *) u="https://aviator-next.spribegaming.com/$p";; esac
+  i=$((i+1)); [ $i -gt 8 ] && break
+  code=$(curl -m 25 -sS -A "$UA" -o "/tmp/anb/b$i.js" -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- bundle $i: $u -> $code ($(stat -c%s "/tmp/anb/b$i.js" 2>/dev/null || echo 0) B)"
+done < /tmp/anb/assets.txt
+for f in /tmp/anb/b*.js; do
+  [ -f "$f" ] || continue
+  log "  [$(basename "$f")] $(stat -c%s "$f") B"
+  for pat in "single-connector" "app-config" "operator" "Operator" "OPERATOR" "spribegaming.com" "gameId" "game_id" "aviator-next" "launchURL" "baseUrl" "BASE_URL" "getGameLink" "gameLink" "token" "token_payload" "history" "roundNumber" "fairness"; do
+    hits=$(grep -oaE ".{40}${pat}.{80}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+log ""
+log "--- single-connector endpoint variants:"
+for v in "" "aviator" "test" "demo"; do
+  code=$(curl -m 12 -sS -A "$UA" -o /tmp/sc2.bin -w "%{http_code}" "https://app-config.spribegaming.com/single-connector/$v" 2>>"$LOG" || echo err)
+  log "--- '/single-connector/$v' -> $code : $(head -c 150 /tmp/sc2.bin 2>/dev/null | tr -d '\0')"
+done
 
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
