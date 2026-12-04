@@ -95,6 +95,24 @@ Modal values (demo session, spent): server seed `43c84e3d21586242e32db893bc357b1
 * Commitment hashes to check against the modal's pre-shown "server seed hash": sha256(ascii) `4562096fcd13cc4eedced207bac47ccf1cdec09d2fa78f60d4fe40529f0e61a5`, sha256(bytes) `5011272837ead73b96457f529c17cc3dcadb36a843468600d44535382c58bb28`.
 * **Decisive test:** play one more 3-mine round; if its mines land exactly where `H(S,C|S)/fy_back` predicts under the then-current seed pair (1/2300 odds by chance), the derivation is confirmed. A second confirming round settles authenticity.
 
+## f33.3 — PRODUCTION IDENTIFIED from user screenshot (2026-12-04 20:41)
+
+Screenshot of a real-money Mines round exposes the full production launch chain:
+
+| Artifact | Value | Meaning |
+|---|---|---|
+| Game WSS | `wss://sa-east-1-game1.spribegaming.com/BlueBox/…` | **production** Spribe game server (sa-east-1 = user's VPN exit, São Paulo) |
+| Config fetch | `https://app-config.spribegaming.com/turbo/hoco2v…` | **operator slug starts `hoco2v…` (truncated)** — the operator ID |
+| Launcher host | `launchdigi-z387173p-alt68.click` | gray launcher domain (not a licensed brand domain) |
+| Tracker | `api.betclic24.net/c/AD015` | Betclic-family API call (attribution/conversion — role TBD) |
+| Currency | **TND**, balance 4.91, bet 0.30, cashout +0.50 | real-money Tunisian market |
+
+Round 3 outcome (3 mines): mines revealed at **cells 1, 2, 13** (r1c1, r1c2, r3c3); picks safe; cashout +0.50 TND (= 0.30 × 1.67 floor 2dp ⇒ 4 picks, or 0.35 × 1.44 ⇒ 3 picks — bet-input ambiguity only).
+
+Seed check: mines {1,2,13} match **none** of the 6 old seed-pair batteries (S1/S2 × C1/C2/C3; one spurious f32/select hit = noise). ⇒ consistent with **seed rotation**: the round ran on the NEW server seed committed as sha256 `5b1d2043e41033c2053982080e4a7f76106cff3866381bb7a8bcde86ca0bd845`. Verification completes when the user pastes the **revealed** new server seed: then sha256(revealed) ?= 5b1d2043… AND F(revealed, c27d0231…) ?= {1,2,13} — two independent checks (no-switching + derivation).
+
+Pending: (a) revealed new server seed; (b) full `turbo/hoco2v…` config URL (tap the request → copy) → operator identification via CI `single-connector/{op}` probe.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
