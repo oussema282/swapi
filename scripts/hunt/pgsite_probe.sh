@@ -332,6 +332,19 @@ for f in "$OUT"/xtreme/asset_*.js; do
   done
 done
 
+
+log ""
+log "=== phase 12: spribe single-connector operator config (public) ==="
+for op in betconstruct asbet forzza forzza1 udwz84qia 6ecx86d1g motd3333 blastoff xtreme; do
+  code=$(curl -m 12 -sS -A "$UA" -o /tmp/sc.bin -w "%{http_code}" "https://app-config.spribegaming.com/single-connector/$op" 2>>"$LOG" || echo err)
+  log "--- operator $op -> $code : $(head -c 200 /tmp/sc.bin 2>/dev/null | tr -d '\0' | head -2)"
+done
+log ""
+log "--- aviator-next client shell (public static):"
+code=$(curl -m 15 -sS -A "$UA" -o /tmp/an.bin -w "%{http_code}" "https://aviator-next.spribegaming.com/" 2>>"$LOG" || echo err)
+log "GET aviator-next/ -> $code ($(stat -c%s /tmp/an.bin 2>/dev/null || echo 0) B)"
+head -c 300 /tmp/an.bin 2>/dev/null | tr -d '\0' | tee -a "$LOG" | head -3
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
