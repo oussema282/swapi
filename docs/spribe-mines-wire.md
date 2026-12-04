@@ -145,6 +145,16 @@ The partner brand is **BetClic24** (green Betclic-mimicking UI; tracker `api.bet
 
 Key results: **zero branded-title math leaked on GitHub** — the only public Mines code is the generic clone family (goldsvet in-house Mines + f25 kit), i.e. the gray risk concentrates in the unattributed generic "Mines" tiles. 28 title sweep partially rate-limited (12/17 queries completed); remainder to CI if needed.
 
+## f33.6 — Turbo Mines (gx-games route) client sweep: NO fairness system
+
+User Reqable capture (20:57): Turbo Mines on BetClic24 loads via `gx-games-54rg78cw-tralt75.click` (+ cdn.) — random-suffix `.click` domain, webpack module federation (`gx-launcher-v1-client` / `gx-engine-v1-client` remoteEntry.js + `fg-client/prd/fg-turbomines-v1-client/v2/*` chunks). Same generator fingerprint as the Spribe launcher domain (`launchdigi-z387173p-alt68.click`) ⇒ one gray launcher platform serves the lobby.
+
+CI phase 14 (run 47414704486) fetched ~740 KB of that client (launcher 23 KB, engine 71 KB, chunks 355/207/40/10/8/4 KB) and swept 25 patterns:
+
+* **ZERO hits**: serverSeed, clientSeed, provably, fairness, hmac, sha256/512, RTP, houseEdge, minesAmount, minePositions, multiplier, websocket, wss, turbogames.com — the client contains **no provably-fair protocol and no self-branded infra reference**. Only webpack/Sentry/Redux boilerplate matched ("nonce" = script-tag nonces, "config" = store config).
+* Contrast: Spribe's real client (2.6 MB) ships a full fairness modal (`canCheckFairness`). Turbo Mines here ships none ⇒ "no provably fair seeds found" is **structural**, not a missed UI option. Seed verification impossible; outcome derivation lives entirely server-side, unauditable.
+* Verdict: **gray — unauthorized/anonymous delivery, seedless** (same class as blastoff, f31-P1). Discriminator = statistical only: first-pick multiplier at 3 mines (1.10 = fair 97% table / 1.11 = public 98% kit / other = custom dial), or session-RTP measurement on own account, minimal stake.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
