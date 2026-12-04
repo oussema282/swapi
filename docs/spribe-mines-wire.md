@@ -85,6 +85,16 @@ Server-seed candidate test: all tokens visible in the capture (tk, token, sessio
 
 **Practical discriminator:** capture one production Mines round and read the first-pick multiplier at 3 mines — `1.10` ⇒ real Spribe (97%), `1.11` ⇒ GitHub-kit/clone family (98%). Same trick as Aviator C=97 vs C=96.
 
+## Seed verification — IN PROGRESS (user supplied fairness-modal seeds)
+
+Modal values (demo session, spent): server seed `43c84e3d21586242e32db893bc357b1d0a9071e5a809fb2066f731a60f6b724f`, client seed `cfd76a874065560c2b90`.
+
+* Verifier: `scripts/audit/spribe_mines_seed_verify.py` (battery: 2 encodings × 5 messages × 2 counter modes × 4 draws × 4 shuffles = 234 candidate derivations; `identify` / `candidates` / `commit` modes).
+* **Match:** `HMAC-SHA256(server, client+"|"+server)` be32-counter stream → u32 → Fisher-Yates backward → reproduces the capture round's mines {cells 10, 22, 25} (1-based). Draw rejection/modulo agree (no rejection events in stream).
+* Caveats: (a) single match over 234 trials ⇒ ~10% chance of battery noise; (b) the modal client seed `cfd76a87…` ≠ the captured bet's `clientSeed 346e39e9…`, and pairing the server seed with the bet's client seed matches NOTHING — so either the modal round ≠ HAR round, or Spribe's fairness client seed is session-level, not the per-bet `clientSeed` field.
+* Commitment hashes to check against the modal's pre-shown "server seed hash": sha256(ascii) `4562096fcd13cc4eedced207bac47ccf1cdec09d2fa78f60d4fe40529f0e61a5`, sha256(bytes) `5011272837ead73b96457f529c17cc3dcadb36a843468600d44535382c58bb28`.
+* **Decisive test:** play one more 3-mine round; if its mines land exactly where `H(S,C|S)/fy_back` predicts under the then-current seed pair (1/2300 odds by chance), the derivation is confirmed. A second confirming round settles authenticity.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
