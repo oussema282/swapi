@@ -68,6 +68,23 @@ types     : 01 bool:1        02 int8:1     03 int16be:2   04 int32be:4
 * These frames contain **no server seed or hash** — that material appears only in the in-game fairness modal (`canCheckFairness`, once per round). A modal capture is required to verify derivation.
 * Demo platform only: nothing here constrains any operator's production configuration.
 
+## Cross-check vs the f25 GitHub Mines kit (HMAC Fisher-Yates, 98% RTP)
+
+Applying the static open-source kit from `docs/pascal-mines-study.md` (`HMAC-SHA256(serverSeed, "clientSeed:nonce:cursor")` + rejection sampling → Fisher-Yates `minePositions`; multiplier = exact combinatorial × (1−edge), edge 0.02) to this capture:
+
+| Dimension | Spribe demo (captured) | GitHub f25 kit | Match? |
+|---|---|---|---|
+| RTP / edge | **97.00%** (×0.97, floor 2dp) | **98.00%** (×0.98) | ❌ |
+| Paytable mines=3 | 1.10, 1.25, 1.44, 1.67, 1.95 … 2231.00 | 1.11, 1.27, 1.46, 1.69, 1.97 … 2254.00 | ❌ all 22 entries differ (from pick 1) |
+| Observed nextTile | 1.1 / 1.25 / 1.44 | 1.11 / 1.27 / 1.46 | matches Spribe only |
+| RNG input flow | clientSeed sent with bet (346e39e9c46e63448773) | clientSeed + nonce + cursor | structurally compatible |
+| RNG derivation | server seed hidden (not in any frame) | HMAC-SHA256(serverSeed, "clientSeed:nonce:cursor") | **untestable from this capture** |
+| Paytable delivery | full tables for mines 1–20 shipped to client in gameConfig | computed server-side (bcmath) | different architecture |
+
+Server-seed candidate test: all tokens visible in the capture (tk, token, sessionToken, un, userId, roundId — raw + SHA-256) × 3 Fisher-Yates/selection variants × 4 message formats were tried against the revealed mines {22, 25, 10} — **zero hits**, confirming the real server seed never leaves the server (it appears only in the fairness modal).
+
+**Practical discriminator:** capture one production Mines round and read the first-pick multiplier at 3 mines — `1.10` ⇒ real Spribe (97%), `1.11` ⇒ GitHub-kit/clone family (98%). Same trick as Aviator C=97 vs C=96.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
