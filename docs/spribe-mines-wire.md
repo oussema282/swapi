@@ -128,6 +128,23 @@ Question: does fixing the client seed (instead of random each round) change anyt
 
 Protocol: set a fixed client seed in the UI (if offered) → play 2–3 rounds at constant mines count → record per round: mines count, revealed positions, pre-shown next-server-hash, revealed server seed, client seed shown. Ideal capture: Reqable recording during one round + fairness modal opened on that same round.
 
+## f33.5 — BetClic24 Mines-lobby code sweep (2026-12-04)
+
+The partner brand is **BetClic24** (green Betclic-mimicking UI; tracker `api.betclic24.net/c/AD015`; real Betclic = betclic.com, FR-licensed — the name/style similarity is the f30-⑥ unauthorized-delivery pattern, internal observation only per f23 rule). Its Mines lobby (~28 titles) swept on GitHub code search:
+
+| Lobby title | Attribution | Public code found? | Verdict |
+|---|---|---|---|
+| **Mines (blue "Mi" tile)** | **Spribe** (tile + our production capture: TND, sa-east-1 BlueBox, hoco2v op) | client bundle public (phase 13); server math NOT public but **provably-fair verifiable** (f33.1–.3) | white-leaning, verification in progress |
+| Mines Supreme (Dare2Win) | Hacksaw Gaming B2B | no | white (f31: Hacksaw certified) |
+| Minesweeper XY | BGaming (Real/Fun Play dialog in shot) | no | white (licensed studio) |
+| Mystic Mines | **Playtech** (found: south-ern-cross/compass slots/playtech/mystic-mines.html) | no | white (licensed studio) |
+| Aviatrix Mines | Aviatrix | metadata only (tecnodata2015/slots aviatrix.csv) | white-leaning |
+| Turbo Mines | Turbo Games (crypto originals) | search rate-limited, unverified | unknown → CI re-check |
+| Generic "Mines" ×6 + Mines Grand/Gold/Football/TNT/Blast, Jackpot/Monkey/Vibra/Mini/Mummy's/Mines of Glory/Diamond/F/Mystic etc. | mixed turnkey aggregators | **no engine/math code found**; but the **goldsvet engine ships an unbranded Mines** and the **f25 98% HMAC kit is public** — generic tiles on gray lobbies are the prime candidates for running it | un-auditable → suspect until paytable/seed capture; discriminator = first-pick multiplier 1.10 (Spribe) vs 1.11 (98% kit) at 3 mines |
+| Minesweeper (green field) | unattributed | no | unknown |
+
+Key results: **zero branded-title math leaked on GitHub** — the only public Mines code is the generic clone family (goldsvet in-house Mines + f25 kit), i.e. the gray risk concentrates in the unattributed generic "Mines" tiles. 28 title sweep partially rate-limited (12/17 queries completed); remainder to CI if needed.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
