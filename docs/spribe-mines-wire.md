@@ -155,6 +155,22 @@ CI phase 14 (run 47414704486) fetched ~740 KB of that client (launcher 23 KB, en
 * Contrast: Spribe's real client (2.6 MB) ships a full fairness modal (`canCheckFairness`). Turbo Mines here ships none ⇒ "no provably fair seeds found" is **structural**, not a missed UI option. Seed verification impossible; outcome derivation lives entirely server-side, unauditable.
 * Verdict: **gray — unauthorized/anonymous delivery, seedless** (same class as blastoff, f31-P1). Discriminator = statistical only: first-pick multiplier at 3 mines (1.10 = fair 97% table / 1.11 = public 98% kit / other = custom dial), or session-RTP measurement on own account, minimal stake.
 
+## f33.7 — Turbo Mines WS decoded + engine source FOUND on GitHub
+
+**WS capture decode** (`turbo mines.txt`, entry 0): `wss://gx-games-54rg78cw-tralt75.click/gx-lobby-service/features?gameType=TurboMines&partnerId=1172&token=…&culture=en`. Protocol = **SignalR + MessagePack** (handshake `{"protocol":"messagepack","version":1}` 0x1e). Server 185.148.106.71 behind Cloudflare (cf-ray **TUN** = Tunis POP), `Access-Control-Allow-Origin: *`. Frames = lobby plumbing only: GetInitialStateCashBackInfo, BonusInfo, AvailableMissions, VisibleActiveCampaigns, OnJackpotInitialData, **GBGetOnConnectPlayerData**, GetCompletedCampaigns, UpdatePlayerSessions (5 s keep-alives, ends "Connection closed with an error."). **No bet/round traffic** — game hub runs separately. Revealable: `partnerId = 1172` (BetClic24's tenant ID on the platform).
+
+**GitHub cross-reference HIT:** `lurich1/spinxpress` (turnkey Next.js demo casino: admin credit/deposit, Paystack/MoMo, Supabase wallet, Tower Rush game whose server route admits **"outcomes are decided client-side … a real deployment would settle server-authoritatively"**) bundles the **same gx-games engine** (js/engibe/* = webpack "launcher" chunks; chunk 961 matches BetClic24's `fg-turbomines-v1-client/v2/961.js`).
+
+**The white-label matrix** (engine chunk 7439 lazy-import map, 53 per-operator configs / 8 games / ~40 operators):
+- turbomines (15): betgit, betpark, betriyal, betrupi, casibom, fun88, gettobet, hattrick, havanabet, jbo, leon, onewin_axis, portbet, sterlinbet, twin
+- crasher (25): + betera, betgar, betplays, cenabet, dafabet, ecuabet, fonbet, khanbet, king, kobet, luckystar, megabahis, melbet, meritking, mostbet, novibet, parabet, pinup
+- towerrush: 1xbet · hamstermania: leon, onewin, onewin_axis, totogaming, twin, yolo · penalty: croatia, maxbet, nexttoyou · chickencrash: totogaming · blackjack: novibet · blackjack94: crowncoins
+- No "betclic" entry ⇒ partnerId=1172 config is resolved server-side (newer/unlisted operator); config JSONs lazy-load at runtime, **not in the repo**.
+
+**Evidence verdict:** Turbo Mines on BetClic24 runs on the same white-label engine that serves the classic gray-operator ecosystem (melbet/mostbet/pinup/onewin/1xbet-family + Turkish gray casibom/meritking/betpark). Combined with f33.6 (zero fairness/seed/RTP strings in the client) ⇒ **gray platform delivery, seedless, unauditable** — now with published-code provenance. Still no per-round math published (server-side only).
+
+**Optional next:** capture the `features?...partnerId=1172` HTTP response body (runtime partner config — theme/odds/base URLs); CI phase 15 could attempt per-operator config chunks (2595 = betgit turbomines) from the CDN.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
