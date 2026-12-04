@@ -371,6 +371,29 @@ for v in "" "aviator" "test" "demo"; do
   log "--- '/single-connector/$v' -> $code : $(head -c 150 /tmp/sc2.bin 2>/dev/null | tr -d '\0')"
 done
 
+log ""
+log "=== phase 14: gx-games turbo mines client sweep (user Reqable capture 2026-12-04) ==="
+mkdir -p "$OUT/gx"
+GXB="https://gx-games-54rg78cw-tralt75.click"
+CDB="https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2"
+for u in \
+  "$GXB/gx-launcher-v1-client/remoteEntry.js" \
+  "$GXB/gx-engine-v1-client/remoteEntry.js" \
+  "$CDB/209.js" "$CDB/137.js" "$CDB/879.js" "$CDB/961.js" "$CDB/965.js" "$CDB/540.js" \
+  "$CDB/index.html" "$GXB/" ; do
+  f="$OUT/gx/$(echo "$u" | md5sum | cut -c1-8).bin"
+  code=$(curl -m 20 -sS -A "$UA" -o "$f" -w "%{http_code}" "$u" 2>>"$LOG" || echo err)
+  log "--- $u -> $code ($(stat -c%s "$f" 2>/dev/null || echo 0) B)"
+done
+for f in "$OUT"/gx/*.bin; do
+  [ -f "$f" ] || continue
+  log "  [$(basename "$f")] $(stat -c%s "$f") B"
+  for pat in "serverSeed" "server_seed" "clientSeed" "client_seed" "provably" "fairness" "Fairness" "nonce" "hmac" "sha256" "sha512" "rtp" "RTP" "houseEdge" "house_edge" "turbogames" "turbogames.com" "websocket" "wss:" "minesAmount" "minePositions" "multiplier" "config" "gx-games" "tralt75" "launchdigi" "betclic" "hoco2v" "spribegaming"; do
+    hits=$(grep -oaE ".{40}${pat}.{80}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
