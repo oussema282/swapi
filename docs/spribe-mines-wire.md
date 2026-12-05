@@ -237,6 +237,18 @@ Capture `ball.txt`: Long Ball (football crash-ladder) on `socketgames-kube.stars
 
 **Website verdict (f23):** Long Ball = cleanest gray tile audited: outcome sealed pre-round, 203/203 verified, distribution fair, brand not impersonated (platform-native game, Evoplay wrapper stack). Feature-with-caution/monitoring; still gray delivery (blueocean aggregator, geofenced infra). Penalty Shoot-out (f36) sits on the same stack ⇒ likely same sealed scheme — verify with one round capture.
 
+## f39 — "PILOT" (BetClic24's Aviator-style game): NOT Spribe — decorative fairness, verdict gray-F
+
+Capture `avio.txt`: the Aviator-style game on `launchdigi-z387173p-alt68.click/GamesLaunch/` is **"PILOT"** — platform **V13** on `wss://crash.fmk0.com/1030/?gid=1030&gameVersion=2.1.68` (JSON state + JSON-Patch protocol, ~799 patch frames), TND real money (subunits 3: bets 3000 = 3 TND, maxBet 160 = 160 TND, maxProfit 33,301.43 TND cap), 22-25 players/round, UUIDv1 round ids, getTopStakes history saturated at the win cap. **This closes f33: the partner's Aviator is NOT Spribe — it's a V13-engine clone with an Aviator-like skin.**
+
+**Fairness layer is decorative (gray-F):**
+1. Betting-stage state publishes `hashedServerSeed` (128 hex) AND `serverSeed` (48 hex) AND `clientSeeds: ["170_GBP","170_GBP","17000_IN5"]` — static placeholder strings (currency-group labels), **not real client seeds; they never update via patches** (client plays no role).
+2. Seal sha512(serverSeed) == hashedServerSeed holds — but publishing the preimage BEFORE the round defeats the commitment entirely.
+3. **The one checkable round FAILED:** round 96fea230 (seeds published at betting, stage 2 left 761ms) completed at **result 1.00** (patch `add /prevRounds/50 {id:96fea230, result:1}` = the "1x" first history item) — canonical derivations give **1.08** (sha512(S+c1+c2+c3), inv/bust C=96–99); 2250-construction battery (orders, separators, sha256/512, ±H, per-seed) has no canonical match (alternate-separator 1.00 hits = floor noise, ~5% each). Published material ≠ outcome seed ⇒ operator picks outcomes independently; the published pair is window dressing.
+4. No per-round seed reveal: across 3 rounds in-capture (96fea230 → 1.00, 9fc33390 → 1.27, a7b2c1b0 → mid-flight ≥53) the client received exactly ONE seed tuple and zero seed patches — the client can never verify any round it plays.
+
+**Website verdict (f23):** PILOT = **blacklist for promotion** — Aviator lookalike with non-functional "provably fair" UI; outcome unverifiable by design; sits on the same launcher family as the Mines gray stack. Player A: same bucket as blastoff — no verification possible, min-stake entertainment only, never chase. (Contrast: SociumHub crash = real math with hidden-dial risk; Long Ball = fully verified fair. Three crash engines, three different integrity levels — the lobby mixes them freely.)
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
