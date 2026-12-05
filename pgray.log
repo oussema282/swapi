@@ -1,0 +1,617 @@
+=== phase 1: locate hosted Fortune Tiger client (gid 126) ===
+https://m.udwz84qia.com/126/index.html -> 200 (1022114 B)
+SAVED from https://m.udwz84qia.com/126/index.html
+--- site client index.html:
+<!DOCTYPE html><html><head><link rel="shortcut icon" href="/favicon/favicon.ico"><link rel="icon" href="/favicon/favicon.ico"><link rel="icon" sizes="48x48" href="/favicon/favicon-48.png"><link rel="icon" sizes="96x96" href="/favicon/favicon-96.png"><link rel="icon" sizes="192x192" href="/favicon/favicon-192.png"><link rel="apple-touch-icon" sizes="120x120" href="/favicon/favicon-120.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-180.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="format-detection" content="telephone=no,email=no"><meta name="msapplication-tap-highlight" content="no"><m--- site asset filenames (0):
+
+=== phase 2: gray repo reference (dist/public/126) ===
+gray repo 126 files: 0
+
+=== phase 4: API wrapper shape probe (catalog + gamename, no auth) ===
+--- POST https://api.6ecx86d1g.com/web-api/game-proxy/v2/GameName/Get
+HTTP 500  
+--- POST https://api.6ecx86d1g.com/web-api/game-proxy/v2/BetSummary/Get
+HTTP 500  
+
+=== phase 5: blastoff crash platform (motd3333.com) ===
+--- GET https://blastoff.motd3333.com/api/game/history -> 400
+HDRS: HTTP/2 400  content-type: application/json; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+{"success":false,"status":400,"message":"No Token Provided","data":null}--- GET https://blastoff.motd3333.com/api/game/current -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/game/current</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api/game/config -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/game/config</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api/config -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/config</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api/status -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/status</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api/user -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/user</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api/agents -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/agents</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/api-docs -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api-docs</pre>
+</body>
+</html>
+--- GET https://blastoff.motd3333.com/ -> 404
+HDRS: HTTP/2 404  content-type: text/html; charset=utf-8 x-powered-by: Express access-control-allow-origin: * 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /</pre>
+</body>
+</html>
+
+=== phase 6: popok crash client (pokgaming80.com) ===
+--- GET https://resm5.pokgaming80.com/crashgames/ -> 404 (27150 B)
+--- GET https://resm5.pokgaming80.com/crashgames/index.html -> 200 (616 B)
+--- GET https://resm5.pokgaming80.com/crashgames/config.json -> 404 (27150 B)
+--- GET https://resm5.pokgaming80.com/crashgames/games.json -> 404 (27150 B)
+--- GET https://resm5.pokgaming80.com/crashgames/manifest.json -> 404 (27150 B)
+--- GET https://api.pokgaming80.com/ -> 530 (17 B)
+--- popok index asset refs:
+src="https://ws-jackpot-lat3.pokgaming80.com/bHJ2Vk1uNmNNMmlUME13ZGZweXBFRnpJZkNjWHA3cFdhMG5oajJBczRXUT0=.js"
+src="https://static.geetest.com/v4/gt4.js"
+src="/crashgames/js/main.js"
+href="/crashgames/css/main.css"
+--- popok js 1: https://ws-jackpot-lat3.pokgaming80.com/bHJ2Vk1uNmNNMmlUME13ZGZweXBFRnpJZkNjWHA3cFdhMG5oajJBczRXUT0=.js -> 502 (16 B)
+--- popok js 2: https://static.geetest.com/v4/gt4.js -> 200 (15952 B)
+--- popok js 3: https://resm5.pokgaming80.com/crashgames/js/main.js -> 200 (761195 B)
+--- popok fairness/math sweep:
+  [chunk_3.js | getCrashGame]
+0===e?void 0:e.gameId,T.send("subscribe",{action:"getCrashGame",id:T.gameId}).then(e=>e.data)}function M(e,t=void 0,n=null){let r=function(e,t,n,r=null)
+  [chunk_3.js | gameMode]
+ndow.location.search),l={};["partnerId","gameId","gameMode","lang","platform","playerId"].forEach(e=>{l[e]=i.get(e)||""});const u={RANDOM_PICK:"Rand
+s.cid=0,this.connected=!1,this.gameId=void 0,this.gameMode=void 0,this.maxReconnects=10,this.pendingRequests=new Map,this.pingTimeout=6e4,this.recon
+  [chunk_3.js | SEVEN_FLY]
+y.FORTUNE_CRASH:case r.Ry.ICHANCY_CRASH:case r.Ry.SEVEN_FLY:case r.Ry.BANTU_FLY:case r.Ry.AVI_100:case r.Ry.FORTUNE_100:return Promise.all([n.e(9853)
+:return p;case o.Ry.AVIAOZINHO:return m;case o.Ry.SEVEN_FLY:return i;case o.Ry.CRASH:return E;case o.Ry.AIR223:case o.Ry.ELEPHANTSKY:return l;case o.
+  [chunk_3.js | fairness]
+n:(0,x.jsx)("p",{className:"truncate",children:e("fairness")})})]}),(0,x.jsx)("div",{className:"bets-table-body",children:n?(0,x.jsx)(M.A,{}):t.map(
+tions.gameName;return(0,le.jsx)("div",{className:"fairness-popup-holder",children:(0,le.jsxs)("div",{className:"fairness-popup-content",ref:a,childr
+--- game registry (numeric ids -> titles):
+/tmp/pgray/popok/chunk_3.js:4001:"free bet has expired"
+/tmp/pgray/popok/chunk_3.js:4003:"freeBetFailedToClaim"
+/tmp/pgray/popok/chunk_3.js:4004:"freeBetLimitReached"
+/tmp/pgray/popok/chunk_3.js:4006:"FreeBetLimitReachedInTimePeriod"
+/tmp/pgray/popok/chunk_3.js:4008:"please use this code to proceed"
+/tmp/pgray/popok/chunk_3.js:4009:"allFreeBetsHaveBeenClaimed"
+/tmp/pgray/popok/chunk_3.js:4010:"betTimeExpired"
+/tmp/pgray/popok/chunk_3.js:4011:"minBalanceForClaim"
+/tmp/pgray/popok/chunk_3.js:4012:"xpForClaimFreeBets"
+/tmp/pgray/popok/chunk_3.js:4014:"verificationFailed"
+/tmp/pgray/popok/chunk_3.js:4012:"xpForSharePrize"
+/tmp/pgray/popok/chunk_3.js:12:"Clear"
+/tmp/pgray/popok/chunk_3.js:13:"Enter"
+/tmp/pgray/popok/chunk_3.js:16:"Shift"
+/tmp/pgray/popok/chunk_3.js:17:"Control"
+/tmp/pgray/popok/chunk_3.js:18:"Alt"
+/tmp/pgray/popok/chunk_3.js:19:"Pause"
+/tmp/pgray/popok/chunk_3.js:20:"CapsLock"
+/tmp/pgray/popok/chunk_3.js:27:"Escape"
+/tmp/pgray/popok/chunk_3.js:33:"PageUp"
+/tmp/pgray/popok/chunk_3.js:34:"PageDown"
+/tmp/pgray/popok/chunk_3.js:35:"End"
+/tmp/pgray/popok/chunk_3.js:36:"Home"
+/tmp/pgray/popok/chunk_3.js:37:"ArrowLeft"
+/tmp/pgray/popok/chunk_3.js:38:"ArrowUp"
+/tmp/pgray/popok/chunk_3.js:39:"ArrowRight"
+/tmp/pgray/popok/chunk_3.js:40:"ArrowDown"
+/tmp/pgray/popok/chunk_3.js:45:"Insert"
+/tmp/pgray/popok/chunk_3.js:46:"Delete"
+/tmp/pgray/popok/chunk_3.js:121:"F10"
+/tmp/pgray/popok/chunk_3.js:122:"F11"
+/tmp/pgray/popok/chunk_3.js:123:"F12"
+/tmp/pgray/popok/chunk_3.js:144:"NumLock"
+/tmp/pgray/popok/chunk_3.js:145:"ScrollLock"
+/tmp/pgray/popok/chunk_3.js:224:"Meta"
+/tmp/pgray/popok/chunk_3.js:12:"72ad33a2"
+/tmp/pgray/popok/chunk_3.js:49:"3c3e64e0"
+/tmp/pgray/popok/chunk_3.js:89:"ffc4f64a"
+/tmp/pgray/popok/chunk_3.js:209:"a958cc8e"
+/tmp/pgray/popok/chunk_3.js:236:"6d8f6e5d"
+/tmp/pgray/popok/chunk_3.js:name:"Round"
+/tmp/pgray/popok/chunk_3.js:name:"amount"
+/tmp/pgray/popok/chunk_3.js:name:"multiplier"
+/tmp/pgray/popok/chunk_3.js:name:"day"
+/tmp/pgray/popok/chunk_3.js:name:"week"
+/tmp/pgray/popok/chunk_3.js:name:"month"
+/tmp/pgray/popok/chunk_3.js:title:"No Stakes"
+/tmp/pgray/popok/chunk_3.js:title:"No Stakes"
+/tmp/pgray/popok/chunk_3.js:title:"No Stakes"
+/tmp/pgray/popok/chunk_3.js:name:"freeBets"
+/tmp/pgray/popok/chunk_3.js:name:"game"
+/tmp/pgray/popok/chunk_3.js:name:"chat"
+/tmp/pgray/popok/chunk_3.js:name:"missionNotifications"
+/tmp/pgray/popok/chunk_3.js:name:"missions"
+/tmp/pgray/popok/chunk_3.js:name:"prizeDrops"
+/tmp/pgray/popok/chunk_3.js:name:"tournaments"
+/tmp/pgray/popok/chunk_3.js:name:"user"
+/tmp/pgray/popok/chunk_3.js:name:"ConditionError"
+/tmp/pgray/popok/chunk_3.js:name:"AbortError"
+
+=== phase 7: popok all-chunks formula hunt ===
+chunk 12 -> 404
+chunk 49 -> 404
+chunk 89 -> 404
+chunk 269 -> 404
+chunk 481 -> 404
+chunk 568 -> 404
+chunk 741 -> 404
+chunk 880 -> 404
+chunk 1328 -> 404
+chunk 1601 -> 404
+chunk 1750 -> 404
+chunk 1763 -> 404
+chunk 3091 -> 404
+chunk 3174 -> 404
+chunk 3275 -> 404
+chunk 3333 -> 404
+chunk 3362 -> 404
+chunk 3464 -> 404
+chunk 3730 -> 404
+chunk 4019 -> 404
+chunk 4223 -> 404
+chunk 4301 -> 404
+chunk 4325 -> 404
+chunk 4564 -> 404
+chunk 4753 -> 404
+chunk 5185 -> 404
+chunk 5323 -> 404
+chunk 6304 -> 404
+chunk 6334 -> 404
+chunk 6684 -> 404
+chunk 7204 -> 404
+chunk 7655 -> 404
+chunk 7704 -> 404
+chunk 8368 -> 404
+chunk 8580 -> 404
+chunk 8893 -> 404
+chunk 8915 -> 404
+chunk 9140 -> 404
+chunk 9227 -> 404
+chunk 9333 -> 404
+chunk 9686 -> 404
+fetched: 84 chunks
+
+--- formula sweep over all chunks:
+  [c209.js | 4503599627370496]
+c*d(2,69,1))-69)<0?c*d(2,-e,1):c/d(2,e,1),n*=4503599627370496,(e=52-e)>0){for(l(0,n),r=s;r>=7;)l(1e7,0),r-=7;for(l(d(10,r,1),0),r=e-1;r>=23;)p(1<<23),r-=23;
+  [c2349.js | 4503599627370496]
+c*d(2,69,1))-69)<0?c*d(2,-e,1):c/d(2,e,1),n*=4503599627370496,(e=52-e)>0){for(l(0,n),r=s;r>=7;)l(1e7,0),r-=7;for(l(d(10,r,1),0),r=e-1;r>=23;)p(1<<23),r-=23;
+
+--- crash math candidates (floor/97/96/100 patterns):
+/tmp/pgray/pokchunks/c209.js
+/tmp/pgray/pokchunks/c2349.js
+--- c209.js math context:
+096;for(;n>=2;)e+=1,n/=2;return e}(c*d(2,69,1))-69)<0?c*d(2,-e,1):c/d(2,e,1),n*=4503599627370496,(e=52-e)>0){for(l(0,n),r=s;r>=7;)l(1e7,0),r-=7;for(l(d(10,r,1),0),r=e-1;r>=23;)p(1<<23),r-=23;p(1<<r),l(1,1),p(2),y=h()}else l(0,n),l(1<<-e,0),y=h()+
+--- c2349.js math context:
+096;for(;n>=2;)e+=1,n/=2;return e}(c*d(2,69,1))-69)<0?c*d(2,-e,1):c/d(2,e,1),n*=4503599627370496,(e=52-e)>0){for(l(0,n),r=s;r>=7;)l(1e7,0),r-=7;for(l(d(10,r,1),0),r=e-1;r>=23;)p(1<<23),r-=23;p(1<<r),l(1,1),p(2),y=h()}else l(0,n),l(1<<-e,0),y=h()+
+
+=== phase 8: betconstruct crash game 1633 (asbet CloudFront) ===
+--- GET https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/index.html -> 200 (33190 B)
+--- GET https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/config.json -> 403 (263 B)
+--- GET https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/manifest.json -> 403 (263 B)
+--- GET https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/game.json -> 403 (263 B)
+--- GET https://d19dem2arvuavf.cloudfront.net/1633/ -> 403 (263 B)
+--- index head:
+<!doctype html>
+<html lang="en" class="notranslate" translate="no">
+  <head>
+    <meta charset="utf-8" />
+
+    <title>Speed Crash</title>
+
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      id="viewport"
+      name="viewport"
+      content="width=device-width,height = device-height, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <meta name="google" content="notranslate" />
+    <meta name="robots" content="noindex" />
+    <link rel="shortcut icon" href="favicon.ico" />
+    <style>
+      #GameWrapper {
+        height: 100%;
+        width: 100%;
+      }
+
+      @font-face {
+     --- asset refs:
+href="favicon.ico"
+src="vendor/promise-polyfill.min.js"
+src="vendor/array-find-polyfill.min.js"
+href="ui.min.css"
+href="https://www.coljuegos.gov.co/"
+src="ui/images/coljuegos.png"
+href="http://juegabien.co/"
+src="ui/images/juegabien.png"
+href="http://juegabien.co/"
+src="casino/hacksaw-casino.min.js"
+src="ui/hacksaw-ui.min.js"
+src="../../integrations/integration.js"
+src="main.js"
+src="vendor/nosleep.min.js"
+src="vendor/analytics.min.js"
+src="vendor/reporter.min.js"
+--- asset 1: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/vendor/promise-polyfill.min.js -> 200 (2883 B)
+--- asset 2: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/vendor/array-find-polyfill.min.js -> 200 (463 B)
+--- asset 3: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/casino/hacksaw-casino.min.js -> 200 (473573 B)
+--- asset 4: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/ui/hacksaw-ui.min.js -> 200 (592218 B)
+--- asset 5: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/../../integrations/integration.js -> 200 (28014 B)
+--- asset 6: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/main.js -> 200 (1753384 B)
+--- asset 7: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/vendor/nosleep.min.js -> 200 (13823 B)
+--- asset 8: https://d19dem2arvuavf.cloudfront.net/1633/1.35.0/vendor/analytics.min.js -> 200 (2682 B)
+--- vendor + fairness sweep over assets:
+  [asset_1.js] size=2883
+  [asset_2.js] size=463
+  [asset_3.js] size=473573
+  [crash]
+eOut:!0})}),this._realtimeChannel.subscribe("crashed",function(t){var n=e._gameState.ongoingRounds,a=n[n.length-1];null!=a&&(a.roundStatus="compl
+  [gameid]
+p",C=null!=n.backend?n.backend:"1",f=null!=n.gameid?n.gameid:null,_=null!=n.token?n.token:null,y=null!=n.partner?n.partner:"demo",D=null!=n.mode?n
+  [play/bet]
+omise(function(n,a){var A=new ke(t.rgs_url+"/play/bet");A.addHeader("Content-Type","application/json"),A.addHeader("Access-Control-Allow-Origin","*"
+omise(function(n,a){var A=new ke(t.rgs_url+"/play/bet");A.addHeader("Content-Type","application/json"),A.addHeader("Access-Control-Allow-Origin","*"
+  [history]
+nt(l.split("+").join(" "))):v=null,null!=n.rchistoryurl?(l=n.rchistoryurl,S=decodeURIComponent(l.split("+").join(" "))):S=null,null!=n.historyurl?(
+leddemotext),ae=this.isTruthy(n.disabledroundhistory),Ae=this.isTruthy(n.disabledwinshistory),ie=this.isTruthy(n.disabledbetopenmenu),se=this.isTru
+  [roundId]
+c=Ue.parseString(d.string(t.pendingWin)),r=t.roundId;var V=new Ie(0,0),x=new Ie(0,0),G=(g=d.parseInt(e._config.sessionNet)<0?Ue.parseString(d.strin
+},new Ie(0,0));if(e._gameState={pendingWin:c,roundId:r,betAmount:V,betData:null,freeRoundMode:!1,roundToReplay:!1,roundToRestore:!1,roundReplayAcce
+  [sessionUuid]
+Env:b,swipeDetectionEnabled:F,jurisdiction:M,sessionUuid:V,startingSeq:x,lobbyUrl:g,lobbyAction:R,rcHistoryUrl:S,historyUrl:L,realMoneyUrl:v,rcEnable:W
+his._localStorageIdentifier;try{Ze=null!=je?"sessionUuid_"+je:"sessionUuid",nt=window.localStorage.getItem(Ze)}catch(a){nt=""}$e=nt}else $e=V;if("1"==D
+  [multiplier]
+playmaxwinodds):null,Be=null!=n.displaymaxwinmultiplier?this.isTruthy(n.displaymaxwinmultiplier):null,me=null!=n.displaypayouttableasmultipliers?this.
+nfo.maxWinMultiplier,t=X.ui("max_win_reached_multiplier",n)}else t=X.ui("max_win_reached");this._uiChannel.publish("showMaxWinDialog",{message:t})},on
+  [asset_4.js] size=592218
+  [crash]
+s._uiElements.get_autoplayCounter()]),s=(s.h.crash=a,i.aside_panel=Ne.GameTypeSpecific(s),new ct),a=[this._uiElements.get_uiWrapper()],s=(s.h.cra
+  [history]
+ameInfoInterrupted,oe=e.hideGameInfoRtp,ue=e.historyUrl,I=!e.internalReplay&&e.disabledExternalLinks||e.iframedReplay,re=e.inDevelopment,ce=e.inIfr
+ideGameInfoInterrupted:Ae,hideGameInfoRtp:oe,historyUrl:ue,iframedReplay:I,inDevelopment:re,inIframe:ce,initialBalance:ge,internalReplay:he,jurisdi
+  [roundId]
+getMessage("free_round_end",_.FreeRoundEnd(e.roundId,e.win))):this._uiChannel.publish("updateFeedbackMessage",B.getMessage("round_ended",_.RoundEnd
+age("round_started",_.RoundStarted(null!=e?e.roundId:null)))),this._uiConfig.disabledMidRoundFullscreenMenus&&(this._uiElements,null!=(e=this._uiEl
+  [sessionUuid]
+c=null,g=null;if(null!=t){try{var h=null!=t?"sessionUuid_"+t:"sessionUuid";E=window.localStorage.getItem(h)}catch(e){E=""}c=E;try{h=null!=t?"seq_"+t:"s
+var E=null,p=null;if(null!=t){try{h=null!=t?"sessionUuid_"+t:"sessionUuid";D=window.localStorage.getItem(h)}catch(e){D=""}E=D;try{h=null!=t?"seq_"+t:"s
+  [multiplier]
+t[f=i++]).getAttribute("data-feature-betcost-multiplier"))>>31,l=y,o=65535,u=e.low&o,r=e.low>>>16,c=l&o,g=l>>>16,h=ee._mul(u,c),d=ee._mul(r,c),m=ee._m
+-value]").getAttribute("data-feature-betcost-multiplier"))>>31,l=y,o=65535,u=e.low&o,r=e.low>>>16,c=l&o,g=l>>>16,h=ee._mul(u,c),d=ee._mul(r,c),m=ee._m
+  [asset_5.js] size=28014
+  [asset_6.js] size=1753384
+  [crash]
+nction ni(){}function si(){K.typeof(si.speed_crash)}function ii(){}function ai(e){this._soundEnabled=!0,this.preloaderBackplateTile=null;for(var 
+,this.textConfig=t,this.winTextConfig=n,this.crashTextConfig=s,this.countupPos=i,this.multiplierBackplate=a,this.historyDisplayConfig=r,this.hist
+  [Crash]
+ h=this,a=(this._gameModel=new ic,this._speedCrashModel=new ac,this._gameModel.splashData=new xi,new Gs("aside_panel","dock_left",!1,!0,null)),r=
+del),this._injector.mapToValue(ac,this._speedCrashModel)},subscribe:function(){var t=this;this._casinoChannel.subscribe("initGame",function(e){t.
+  [history]
+aredTrigger=new Qg,this._tierTweens=[],this._historyTracker=[],f.call(this),this.componentType=Ke.Actor,this._config=e}function Aa(e,t,n,s,i,a,r,l)
+countupPos=i,this.multiplierBackplate=a,this.historyDisplayConfig=r,this.historyMinX=l}function ba(e,t,n,s,i,a,r,l){this.numberConfig=e,this.backpl
+  [roundId]
+d",function(e){var t,n,s,i,a,r,l=Et.string(e.roundId);o._casinoModel.roundId==l&&-1==l.indexOf("replay")||(l=e.events[0],o._casinoModel.betAmount=e
+betAmount,o._casinoModel.roundId=Et.string(e.roundId),o._casinoModel.jackpotWin=e.jackpotWin,o._casinoModel.recieveNewBetData(e.events),o._casinoMo
+  [multiplier]
+call(this),this.mask__=e}function Oi(e){this.multiplier__=new X(0,0,0,1),u.call(this),this.multiplier__=e}function Ui(){u.call(this)}function Li(){u.c
+hould be start <= end");var s=new Rs("target_multiplier_uc",null,-1,!0,new Ls(l,e),2,null,function(e,t){try{o=0|h._gameModel.gameInfo.maximumWinMultip
+  [asset_7.js] size=13823
+  [asset_8.js] size=2682
+  [roundId]
+;return("x"==e?a:3&a|8).toString(16)}))}-${e.roundId}-${o.mode}`;null!=e.betAmountInclFeatureBuyString?a=(parseInt(e.betAmountInclFeatureBuyString)
+--- API surface (read-only, unauthenticated):
+GET /api/config -> 404 : 
+GET /api/game/config -> 404 : 
+GET /api/play/config -> 404 : 
+GET /api/history -> 404 : 
+GET /api/round/history -> 404 : 
+GET /api/play/history -> 404 : 
+GET /api/info -> 404 : 
+GET /api/settings -> 404 : 
+GET /api/state -> 404 : 
+
+=== phase 9: luckycdn math-model fetch + rounds-statistics surface ===
+curl: (6) Could not resolve host: kl.luckycdn.net
+--- https://kl.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 000err (0 B)
+--- https://static.kl.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 404 (27150 B)
+curl: (6) Could not resolve host: static.luckycdn.net
+--- https://static.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 000err (27150 B)
+curl: (6) Could not resolve host: cdn.luckycdn.net
+--- https://cdn.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 000err (27150 B)
+curl: (6) Could not resolve host: games.luckycdn.net
+--- https://games.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 000err (27150 B)
+--- https://v.promo-panel.kl.luckycdn.net/math/balloonodysseycrash/json/balloonodysseycrash_math_94.json -> 404 (27150 B)
+
+--- rounds-statistics API surface (no token / other gameCode):
+GET https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=balloonodyssey-crash -> 404 : Not Found
+GET https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=fortune-crash -> 404 : Not Found
+GET https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=crashinfinity-crash -> 404 : Not Found
+GET https://rounds-statistics.wt2ft14w.click/topx-rounds?gameCode=avion-crash -> 404 : Not Found
+GET https://rounds-statistics.wt2ft14w.click/rounds?gameCode=balloonodyssey-crash -> 404 : Not Found
+GET https://rounds-statistics.wt2ft14w.click/ -> 404 : Not Found
+
+=== phase 10: kalamba math JSONs (games.kl.luckycdn.net) ===
+--- GET https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json -> 302 (0 B)
+--- GET https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_91.json -> 302 (0 B)
+--- GET https://games.kl.luckycdn.net/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json -> 302 (0 B)
+--- GET https://games.kl.luckycdn.net/games/balloonodyssey-crash/index.html -> 302 (0 B)
+--- GET https://games.kl.luckycdn.net/games/balloonodyssey-crash/ -> 302 (0 B)
+--- GET https://v.wrapper.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json -> 404 (27150 B)
+--- GET https://games.kl.luckycdn.net/games/metadata/games.json -> 302 (0 B)
+
+=== phase 10b: kalamba CDN redirect chain (follow + reveal target) ===
+--- https://games.kl.luckycdn.net/games/balloonodyssey-crash/math/balloonodysseycrash/json/balloonodysseycrash_math_93.json
+Location: 
+followed -> 404 (27150 B)
+--- https://games.kl.luckycdn.net/games/metadata/games.json
+Location: 
+followed -> 200 (8900 B)
+catalog bytes: 8900
+--- catalog RTP census:
+
+=== phase 11: xtreme.bet X-fighter platform ===
+--- GET https://x-fighter-game.xtreme.bet/ -> 200 (5898 B)
+--- GET https://x-fighter-game.xtreme.bet/index.html -> 200 (5898 B)
+--- GET https://x-fighter-game.xtreme.bet/config.json -> 404 (5898 B)
+--- GET https://x-fighter-game.xtreme.bet/games.json -> 404 (5898 B)
+--- GET https://x-fighter-game.xtreme.bet/manifest.json -> 404 (5898 B)
+--- GET https://x-fighter-game.xtreme.bet/assets/config.json -> 404 (5898 B)
+--- index head:
+<!doctype html>
+<html lang="en" data-critters-container>
+<head>
+  <meta charset="utf-8">
+  <title>XGames Fighter</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style>
+    .loading {
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      top:0;
+      bottom:0;
+      left:0;
+      right:0;
+--- asset refs:
+href="/"
+href="favicon.ico"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+href="styles.44c0398bbfb824d2.css"
+href="styles.44c0398bbfb824d2.css"
+src="runtime.cdb480bee567d97f.js"
+src="polyfills.ee74041286f4a70a.js"
+src="main.f66cdcde9c047c3b.js"
+--- asset 1: https://x-fighter-game.xtreme.bet/runtime.cdb480bee567d97f.js -> 200 (1174 B)
+--- asset 2: https://x-fighter-game.xtreme.bet/polyfills.ee74041286f4a70a.js -> 200 (33855 B)
+--- asset 3: https://x-fighter-game.xtreme.bet/main.f66cdcde9c047c3b.js -> 200 (793199 B)
+--- vendor/fairness sweep:
+  [asset_1.js] 1174 B
+  [asset_2.js] 33855 B
+  [asset_3.js] 793199 B
+  [provider]
+(e)?e():e}function wh(e){return e&&!!e.\u0275providers}const Xm="https://g.co/ng/security#xss";class J extends Error{constructor(n,t){super(function
+.factory,value:void 0}}function Qi(e){return{providers:e.providers||[],imports:e.imports||[]}}function Vu(e){return qm(e,$u)||qm(e,Zm)}function qm(e
+  [rtp]
+lay:t.gc?.itd??250,accelerator:t.gc?.acc??og,rtp:t.gc?.rtp??97},playerId:t.pi??"",playerBalance:i?100*(t.gc?.br.maba??0):t.pb??0,currency:t.c??
+mount:100},iterationDelay:250,accelerator:og,rtp:97},playerId:"",playerBalance:1e4,currency:"EUR",currencySymbol:"\u20ac",jackpotGroupId:"",lan
+  [RTP]
+lier can be 4.443 * 10^{15}.",this.rulesRtp="RTP: ##rtp##%",this.rulesWinCap="Maximum possible win:",this.sessionCloseFailed="Session close fai
+u017ee biti 4.443 * 10^{15}.",this.rulesRtp="RTP: ##rtp##%",this.rulesWinCap="Maksimalni mogu\u0107i dobitak:",this.sessionCloseFailed="Zatvara
+  [coefficient]
+xt2="Your Win is multiplied by an increasing coefficient.",this.rulesText3="Cash out before the jet is taken down by a missile.",this.rulesText4="When 
+  [history]
+atic#l=this._isHistoryView=!1;static#c=this._historyUrl="";static get token(){return this._token}static get lobbyUrl(){return this._lobbyUrl}static
+View(){return this._isHistoryView}static get historyUrl(){return this._historyUrl}}(class eU extends Ze{static parse(){const n=window.location.sear
+  [bet]
+nusInfo.enabled&&(this.bonusInfo.freeRounds?.betAmount??0)>0&&((this.bonusInfo.freeRounds?.currentBetCount??0)>0||(this.bonusInfo.freeRounds?.w
+ixedAmount??!1)||(this.bonusInfo.freeRounds?.betDuration??0)>0)}static get fixedBetAmount(){return this.bonusInfo.freeRounds?.betAmount??0}stat
+
+=== phase 12: spribe single-connector operator config (public) ===
+--- operator betconstruct -> 200 : "Operator not found"
+--- operator asbet -> 200 : "Operator not found"
+--- operator forzza -> 200 : "Operator not found"
+--- operator forzza1 -> 200 : "Operator not found"
+--- operator udwz84qia -> 200 : "Operator not found"
+--- operator 6ecx86d1g -> 200 : "Operator not found"
+--- operator motd3333 -> 200 : "Operator not found"
+--- operator blastoff -> 200 : "Operator not found"
+--- operator xtreme -> 200 : "Operator not found"
+
+--- aviator-next client shell (public static):
+GET aviator-next/ -> 200 (21943 B)
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="utf-8">
+    <title>Fly High!</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" t
+=== phase 13: aviator-next bundle -> operator plumbing ===
+--- assets: main.de45efc2dd91f6ba.js,polyfills.04f7ca256c7fd371.js,runtime.da7dcd113f9ca8e6.js,styles.229de9c47ff8ec26.css
+--- bundle 1: https://aviator-next.spribegaming.com/main.de45efc2dd91f6ba.js -> 200 (2614551 B)
+--- bundle 2: https://aviator-next.spribegaming.com/polyfills.04f7ca256c7fd371.js -> 200 (101308 B)
+--- bundle 3: https://aviator-next.spribegaming.com/runtime.da7dcd113f9ca8e6.js -> 200 (1333 B)
+--- bundle 4: https://aviator-next.spribegaming.com/styles.229de9c47ff8ec26.css -> 200 (98674 B)
+  [b1.js] 2614551 B
+  [app-config]
+18-hotfix"}').i8,appConfigPath:"https://app-config.spribegaming.com/aviator/",sentry:{dsn:"https://7e498745595e8116bd86463517132db
+  [operator]
+t){const i=new n;return i.source=this,i.operator=t,i}subscribe(t,i,r){const o=function Ot(n){return n&&n instanceof we||function
+t)?t:new yt(t,i,r);return We(()=>{const{operator:s,source:a}=this;o.add(s?s.call(o,a):a?this._subscribe(o):this._trySubscribe(o)
+  [Operator]
+s._operatorEvent.asObservable()}listenToOperatorEvents(){!this.isInFrame||this.isListenerInited||(this.isListenerInited=!0,Ri(wi
+omplete()}))})}(()=>i,t)}(1e4)):i}sendToOperator(t,i){if(this.isInFrame){Fb.send("SEND to operator",t,i);try{parent.postMessage(
+  [OPERATOR]
+)),Fw))(),C0=(()=>(function(n){n[n.ONLY_OPERATOR_DATA=10]="ONLY_OPERATOR_DATA",n[n.NOT_ALLOWED_CURRENCY=50]="NOT_ALLOWED_CURRENC
+o!==C0.NOT_ALLOWED_CURRENCY?o!==C0.ONLY_OPERATOR_DATA?o!==C0.REGION_NOT_ALLOWED?{reason:Ta.LoginError}:{reason:Ta.RegionNotAllow
+  [spribegaming.com]
+').i8,appConfigPath:"https://app-config.spribegaming.com/aviator/",sentry:{dsn:"https://7e498745595e8116bd86463517132db7@o45112175427584
+  [gameId]
+altoken",n.LicenseeId="licenseeid",n.IsbgameId="isbgameid",n.IsbskinId="isbskinid",n.Country="country",n.LauncherCode="launche
+tion:devicePixelRatio||1},i),n._app&&n._gameId===r?this.restoreApp(i):(null===(o=n._app)||void 0===o||o.destroy(!0),n._gameId=
+  [baseUrl]
+ F=this;this.origin=W.getOrigin(x),this.baseUrl=x,this.transUrl=ge,this.transport=X,this.windowId=z.string(8);var G=W.addPath(x
+fy([B,this.transport,this.transUrl,this.baseUrl]));break;case"t":this.emit("message",ge.data);break;case"c":var x;try{x=JSON.pa
+  [token]
+)}(e,n,null,"!=")}function It(n){return{token:n.token,providedIn:n.providedIn||null,factory:n.factory,value:void 0}}function 
+ID__=t:void 0!==t&&(this.\u0275prov=It({token:this,providedIn:t.providedIn||"root",factory:t.factory}))}toString(){return`Inj
+  [history]
+st VC=Cr;let Fx;function XD(n){const e="history";r_(e,n),o_(e,fae)}function fae(){if(!function hae(){const n=Bx.chrome;return!(
+&&n.app.runtime||!("history"in Bx)||!Bx.history.pushState||!Bx.history.replaceState)}())return;const n=VC.onpopstate;function e
+  [fairness]
+>(function(n){n.bugReport="bugReport",n.fairness="fairness",n.fairnessSettings="fairnessSettings",n.freeBets="freeBets",n.avatar
+kFairness(t)&&this.modalService.open(xi.fairness,t)}canCheckFairness(t){return this.roundId!==t}}return n.\u0275fac=function(t){
+  [b2.js] 101308 B
+  [b3.js] 1333 B
+  [b4.js] 98674 B
+
+--- single-connector endpoint variants:
+--- '/single-connector/' -> 403 : {"message":"Missing Authentication Token"}
+--- '/single-connector/aviator' -> 200 : "Operator not found"
+--- '/single-connector/test' -> 200 : "Operator not found"
+--- '/single-connector/demo' -> 200 : "Operator not found"
+
+=== phase 14: gx-games turbo mines client sweep (user Reqable capture 2026-12-04) ===
+--- https://gx-games-54rg78cw-tralt75.click/gx-launcher-v1-client/remoteEntry.js -> 200 (23152 B)
+--- https://gx-games-54rg78cw-tralt75.click/gx-engine-v1-client/remoteEntry.js -> 200 (70941 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/209.js -> 200 (355541 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/137.js -> 200 (207648 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/879.js -> 200 (40460 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/961.js -> 200 (3987 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/965.js -> 200 (10277 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/540.js -> 200 (7937 B)
+--- https://cdn.gx-games-54rg78cw-tralt75.click/fg-client/prd/fg-turbomines-v1-client/v2/index.html -> 404 (417 B)
+--- https://gx-games-54rg78cw-tralt75.click/ -> 404 (15 B)
+  [4266d07f.bin] 23152 B
+  [nonce]
+d.charset="utf-8",t.nc&&d.setAttribute("nonce",t.nc),d.setAttribute("data-webpack",a+n),d.src=r),e[r]=[o];const s=(a,t)=>{d.o
+  [6d5e1c66.bin] 3987 B
+  [nonce]
+ossOrigin:r,integrity:n,fetchPriority:o,nonce:"string"==typeof t.nonce?t.nonce:void 0})}},t.preinitModule=function(e,t){if("s
+==typeof t.integrity?t.integrity:void 0,nonce:"string"==typeof t.nonce?t.nonce:void 0,fetchPriority:"string"==typeof t.fetchP
+  [8e618ded.bin] 355541 B
+  [nonce]
+errerPolicy="origin",t&&i.setAttribute("nonce",t);const a=new Promise((e,t)=>{i.addEventListener("load",()=>e()),i.addEventLi
+}\n  }\n}`:""}\n}\n`,r&&o.setAttribute("nonce",r),o}(e))}return j},W=async r=>{const o=r.enableScreenshot&&!(/Android|webOS|i
+  [config]
+defineProperty(e,t,{value:n,writable:!0,configurable:!0})}catch(n){c&&p.log(`Failed to add non-enumerable property "${t}" to o
+(!this._client)return p.warn("No client configured on scope - will not capture exception!"),n;const r=new Error("Sentry synthe
+  [8ec0b1f9.bin] 417 B
+  [9719d93e.bin] 40460 B
+  [config]
+)=>l,combineSlices:()=>In,compose:()=>p,configureStore:()=>lt,createAction:()=>Ve,createActionCreatorInvariantMiddleware:()=>H
+typeOf,S="constructor",O="prototype",E="configurable",j="enumerable",k="writable",A="value",P=e=>!!e&&!!e[_];function M(e){ret
+  [995644d3.bin] 70941 B
+  [nonce]
+s.charset="utf-8",o.nc&&s.setAttribute("nonce",o.nc),s.setAttribute("data-webpack",a+t),s.src=l),e[l]=[n];const d=(a,o)=>{s.o
+  [aa3118d2.bin] 207648 B
+  [config]
+fineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}var z=null;function A(e){var t=a.M.dispatch;e.o
+fineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}var F={childrenContainer:{display:"flex",justif
+  [c5c46c9d.bin] 15 B
+  [cb3dc98b.bin] 7937 B
+  [cc6abce8.bin] 10277 B
+
+=== phase 15: starspinzone evoplay penalty wrapper (user capture 2026-12-05) ===
+curl: (6) Could not resolve host: run.starspinzone.games
+--- /instant/evoplay/penalty-shoot-out-street/ -> 000err (0 B)
+curl: (6) Could not resolve host: run.starspinzone.games
+--- /instant/evoplay/penalty-shootout-street/ -> 000err (0 B)
+curl: (6) Could not resolve host: run.starspinzone.games
+--- /instant/evoplay/penalty-shoot-out/ -> 000err (0 B)
+curl: (6) Could not resolve host: run.starspinzone.games
+--- /instant/evoplay/penalty/ -> 000err (0 B)
+curl: (6) Could not resolve host: api-kube.starspinzone.games
+--- api/tournament-service/game-client/v5/penalty-shoot-out-street -> 000err (0 B) 
+curl: (6) Could not resolve host: api-kube.starspinzone.games
+--- api/tournament-service/game-client/v7/penalty-shoot-out-street -> 000err (0 B) 
+curl: (6) Could not resolve host: api-kube.starspinzone.games
+--- api/tournament-service/game-client/v5/penalty -> 000err (0 B) 
+curl: (6) Could not resolve host: api-kube.starspinzone.games
+--- api/tournament-service/game-client/v7/penalty -> 000err (0 B) 
+curl: (6) Could not resolve host: api-kube.starspinzone.games
+--- api/tournament-service/ -> 000err (0 B) 
+curl: (6) Could not resolve host: run.starspinzone.games
+--- run./ -> 000err (0 B)
+
+=== summary: site_index=yes gray126=0 ===
