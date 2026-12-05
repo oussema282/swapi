@@ -189,6 +189,16 @@ Claim circulating: AI + reverse-engineering tools cracked Spribe's server logic.
 
 Open item that decides the rotation cadence (per-round vs per-session server seed): paste round-3's revealed server seed + one same-round HAR+modal capture. If per-session: after the FIRST reveal the remaining session rounds are computable — that is what "cracked" claims exploit when true; if per-round (current evidence): prediction is structurally blocked and all such claims are noise.
 
+## f36 — starspinzone "Penalty Shoot-out: Street" (evoplay-branded) wrapper
+
+User capture 2026-12-05: `run.starspinzone.games/instant/evoplay/penalty-shoot-out-street` (+ `api-kube.starspinzone.games/tournament-service/game-client/v5|v7/p…`, plausible.io analytics, `promo/js/chunk-*`).
+
+* Attached chunk `4a58cae01168efdd.js` = `webpackChunkpromo` SVG-sprite chunk (UI icons only — no math/logic).
+* Game title is a **genuine Evoplay instant game** (official series: Penalty Shoot-out / Street). BUT the delivery stack is not Evoplay's: game-client traffic goes to `api-kube` (Kubernetes gateway) `tournament-service` — the platform settles rounds through its own backend. Two possible classes: ⑥-authentic (real Evoplay client behind gray wrapper, settle-proxied — same as PP Spaceman f30) or clone re-skin (gx-games engine also ships a "penalty" clone for operators croatia/maxbet/nexttoyou — f33.7 matrix).
+* **Geo-fenced infra:** `run.starspinzone.games` / `api-kube.starspinzone.games` do NOT resolve from GitHub CI runners (DNS answered 000/none) — DNS answers only in target regions. Gray-platform signature; also means CI probing is impossible — **only user-side captures** can inspect it.
+* **Fairness ceiling:** Evoplay titles are certification-based (iTech Labs), NOT provably-fair — no seed protocol exists. Even a genuine client cannot be math-verified the Spribe way; on a wrapper backend, settle responses can be altered invisibly (balance shorting).
+* Tests (user captures): (1) shell HTML + main game JS → Evoplay SDK fingerprints (`evoapi`, evoplay asset paths) vs clone re-skin; (2) one round: bet POST + settle from tournament-service v5/v7 → who computes outcome; (3) **balance-delta audit**: in-game win amounts vs operator wallet deltas per round (catches settle shorting); (4) **stage-survival audit**: ~100 rounds first-stage-cashout at x2 → empirical survival rate vs implied (RTP/x2 ≈ 47.5–48%); lower = dial.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
