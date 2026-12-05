@@ -394,6 +394,34 @@ for f in "$OUT"/gx/*.bin; do
   done
 done
 
+log ""
+log "=== phase 15: starspinzone evoplay penalty wrapper (user capture 2026-12-05) ==="
+SSB="https://run.starspinzone.games"
+API="https://api-kube.starspinzone.games"
+mkdir -p "$OUT/ss"
+for slug in penalty-shoot-out-street penalty-shootout-street penalty-shoot-out penalty; do
+  f="$OUT/ss/shell_$slug.html"
+  code=$(curl -m 20 -sS -A "$UA" -o "$f" -w "%{http_code}" "$SSB/instant/evoplay/$slug/" 2>>"$LOG" || echo err)
+  log "--- /instant/evoplay/$slug/ -> $code ($(stat -c%s "$f" 2>/dev/null || echo 0) B)"
+  [ -s "$f" ] && grep -oaE '(src|href)="[^"]+\.(js|json)[^"]*"' "$f" | sed 's/.*="//;s/"$//' | sort -u | head -12 >> "$LOG" && grep -oaE '(src|href)="[^"]+\.(js|json)[^"]*"' "$f" | sed 's/.*="//;s/"$//' | sort -u | head -12 | while read -r p; do log "    asset: $p"; done
+done
+for v in "v5/penalty-shoot-out-street" "v7/penalty-shoot-out-street" "v5/penalty" "v7/penalty"; do
+  f="$OUT/ss/api_$(echo $v | tr '/' '_').bin"
+  code=$(curl -m 15 -sS -A "$UA" -o "$f" -w "%{http_code}" "$API/tournament-service/game-client/$v" 2>>"$LOG" || echo err)
+  log "--- api/tournament-service/game-client/$v -> $code ($(stat -c%s "$f" 2>/dev/null || echo 0) B) $(head -c 120 "$f" 2>/dev/null | tr -d '\0')"
+done
+code=$(curl -m 15 -sS -A "$UA" -o "$OUT/ss/api_root.bin" -w "%{http_code}" "$API/tournament-service/" 2>>"$LOG" || echo err)
+log "--- api/tournament-service/ -> $code ($(stat -c%s "$OUT/ss/api_root.bin" 2>/dev/null || echo 0) B) $(head -c 120 "$OUT/ss/api_root.bin" 2>/dev/null | tr -d '\0')"
+code=$(curl -m 15 -sS -A "$UA" -o "$OUT/ss/run_root.html" -w "%{http_code}" "$SSB/" 2>>"$LOG" || echo err)
+log "--- run./ -> $code ($(stat -c%s "$OUT/ss/run_root.html" 2>/dev/null || echo 0) B)"
+for f in "$OUT"/ss/*.bin "$OUT"/ss/*.html; do
+  [ -f "$f" ] || continue
+  for pat in "evoplay" "evoapi" "game-client" "tournament-service" "serverSeed" "clientSeed" "fairness" "provably" "rtp" "odds" "keeper" "direction" "settle" "balance" "signature" "hmac" "sessionKey" "gameHash" "demo" "minBet" "maxBet"; do
+    hits=$(grep -oaE ".{40}${pat}.{70}" "$f" 2>/dev/null | head -2)
+    [ -n "$hits" ] && { log "  [$(basename "$f"):$pat]"; echo "$hits" | tee -a "$LOG"; }
+  done
+done
+
 cd /tmp && zip -qr pgray.zip pgray 2>/dev/null
 log ""
 log "=== summary: site_index=$([ -s "$OUT/ft_index.html" ] && echo yes || echo no) gray126=$(wc -l < "$OUT/gray126.txt" 2>/dev/null) ==="
