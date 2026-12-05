@@ -213,6 +213,16 @@ Capture: `fireworks.txt` (Socket.IO, `wss://crashout2.sociumhubeurope.com/socket
 
 **Verdict:** math layer genuine-and-honest 96% (best-in-class for this lobby), delivery layer gray (impersonated 1X2gaming skin, SociumHub white-label, obscure CDN), **integrity conditional on server-side seed honesty that is structurally unverifiable**. Website rule: playable-with-caution category; do NOT promote as provably fair without a 200-round distribution pass; blacklist if the tail test fails.
 
+## f37.2 — Player A live test on SociumHub crash (capture 2, 2026-12-05 08:10 UTC)
+
+Second capture (`fire.txt`): 4 full rounds (1855703–06) incl. **Player A's own played round** (user 6aa19e44, FUN-mode wallet, bet 0.1 FUN autoCashout=manual):
+
+* **Seals 4/4, formula 4/4** (roundHash = sha512(S+c1+c2+c3) exact; crash = floor(96/((1−X)·100)·100)/100, X = int(digest[:13])/2^52). **Combined f37+f37.2: 9/9 rounds fully verified — no seed switching, math = announced RTP 96%.**
+* **Player-seed forensics: HONEST.** Player A's bet wire `bet.place {stake:0.1, seed:"Hp1rXCH3…"}` was used verbatim as endinfo position-1 seed — no post-bet swap on the human slot.
+* **Money audit:** round 1855705 — Player A cashed out manually ×2.23 (13.4 s in), round crashed ×2.79 → won 0.223 FUN, ledger consistent. Other player (dfc2fdb3, 1 USD fun-mode) crashed at 2.07 on his round.
+* Server-seed slots: 3/3 server-filled on no-bet rounds (1855704, 1855706), 2/3 on bet rounds — dial capability still structural; **histogram after 9 rounds: 1/9 instant (11.1% vs 6.5% fair), 5/9 ≥2× (55.6% vs 48% fair) — n too small, no red flag, slightly above fair if anything.**
+* Standing status: **clean so far, structurally unverifiable** — verdict needs the 200-round monitor run (script delivered in case study). Practical: min-stake play OK'd for the partner's own testing; do not promote the tile publicly until the tail test passes.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
