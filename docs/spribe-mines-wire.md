@@ -199,6 +199,20 @@ User capture 2026-12-05: `run.starspinzone.games/instant/evoplay/penalty-shoot-o
 * **Fairness ceiling:** Evoplay titles are certification-based (iTech Labs), NOT provably-fair — no seed protocol exists. Even a genuine client cannot be math-verified the Spribe way; on a wrapper backend, settle responses can be altered invisibly (balance shorting).
 * Tests (user captures): (1) shell HTML + main game JS → Evoplay SDK fingerprints (`evoapi`, evoplay asset paths) vs clone re-skin; (2) one round: bet POST + settle from tournament-service v5/v7 → who computes outcome; (3) **balance-delta audit**: in-game win amounts vs operator wallet deltas per round (catches settle shorting); (4) **stage-survival audit**: ~100 rounds first-stage-cashout at x2 → empirical survival rate vs implied (RTP/x2 ≈ 47.5–48%); lower = dial.
 
+## f37 — SociumHub crash ("1X2gaming Crash Out — Fireworks"): formula CRACKED, 5/5 verified, hidden dial found
+
+Capture: `fireworks.txt` (Socket.IO, `wss://crashout2.sociumhubeurope.com/socket/`, engine v1.0.6-2022, client CDN `cdn.desertorchid…b.com/mp/game/firework…`, skin brands **1X2gaming** — a real UK studio that does NOT run this; brand impersonation). Setup frame announces: `rtp:0.96, velocity:0.00006, maxSlots:2, maxMultiplier:2500, noClientSeeds:3, jurisdiction:COM, operatorID:8, operatorBrandID:81, gameID:19001`.
+
+**Protocol (fully recovered):**
+1. Pre-round: `game.prepared/joininfo` publishes `serverHash` = SHA-512(ascii(serverSeed)) — 128 hex.
+2. Post-round: `game.endinfo` reveals `serverSeed` (48-char), 3 `clientSeeds` (position 1..3, with IDs; position 1 = first bettor's seed; positions 2–3 carry `username:null` = **server-generated**), `roundHash` = SHA-512(S+c1+c2+c3), crash point from `game.end`.
+3. **Commitment VERIFIED 5/5 rounds** (sha512(serverSeed) == serverHash; no seed switching).
+4. **Crash formula VERIFIED 5/5 rounds:** `X = int(SHA-512(S+c1+c2+c3)[:13],16)/2^52; crash = max(floor(96/(100·(1−X))·100)/100, 1.00)` — i.e. **crash = floor(0.96/(1−X))**, inverse-bustabit family, C=96 = the announced RTP 0.96. Matches betproof's C=96 inverse variant. (Rounds 1855658–62: predicted 3.84/1.04/1.74/2.23/1.50 = actual.)
+
+**THE HIDDEN DIAL (the exploit against the player):** the scheme commits the serverSeed BEFORE the round (unbreakable), but positions 2–3 of the client-seed triple are **server-filled** on every round with no/one bettor (lobby showed 3 online). The server chooses those seeds AFTER seeing bets and can compute `f(S, c1, c2, c3)` for candidate seeds — **it can search seeds to force the crash below players' cash-out targets, and the provably-fair verification still passes 5/5** (any seed triple is "valid"). Structure permits an undetectable dial whenever the server controls ≥1 client-seed slot. On a 3-player lobby that is every round. Defense: **statistical test** — fair crash follows P(crash ≥ x) = 0.96/x; collect ≥200 revealed rounds (results bar / endinfo) and chi-square the distribution; a seed-search dial distorts the low tail (crash 1.00–1.10 frequency rises). Also settle audit: auto-cashout execution vs crash tick.
+
+**Verdict:** math layer genuine-and-honest 96% (best-in-class for this lobby), delivery layer gray (impersonated 1X2gaming skin, SociumHub white-label, obscure CDN), **integrity conditional on server-side seed honesty that is structurally unverifiable**. Website rule: playable-with-caution category; do NOT promote as provably fair without a 200-round distribution pass; blacklist if the tail test fails.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
