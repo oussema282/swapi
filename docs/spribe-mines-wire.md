@@ -223,6 +223,20 @@ Second capture (`fire.txt`): 4 full rounds (1855703–06) incl. **Player A's own
 * Server-seed slots: 3/3 server-filled on no-bet rounds (1855704, 1855706), 2/3 on bet rounds — dial capability still structural; **histogram after 9 rounds: 1/9 instant (11.1% vs 6.5% fair), 5/9 ≥2× (55.6% vs 48% fair) — n too small, no red flag, slightly above fair if anything.**
 * Standing status: **clean so far, structurally unverifiable** — verdict needs the 200-round monitor run (script delivered in case study). Practical: min-stake play OK'd for the partner's own testing; do not promote the tile publicly until the tail test passes.
 
+## f38 — Long Ball (starspinzone/blueocean platform): scheme CRACKED, 203/203 verified, distribution PASSES
+
+Capture `ball.txt`: Long Ball (football crash-ladder) on `socketgames-kube.starspinszone.games/listener-long-ball`, project 561, partner **blueocean**, operatorCode eu_561, **back_url www.betclic24.net**, integration **seamless_wallet** (real TND, balance 0.02), **Evoplay SharedClientPart wrappers**, rtp "96.00", min_cash_out 1.01, max_multiplier 1000. (Note both spellings in the same stack: starspinzone.games + starspinszone.games.)
+
+**Fairness scheme (cracked, simpler than SociumHub):** server publishes round `hash` BEFORE the round (hello frame, bets=[]); after the round reveals `salt` (16 printable chars) + crash. Commitment = **sha256("<crash-json-literal>|<salt>")** (crash literal as JSON: "3.06", "1.4", "0" — str(float), not fixed-2dp). **203/203 history rounds verify.** The crash point itself is sealed pre-round; no client seeds at all ⇒ no server-filled-slot dial like SociumHub. Residual trust: server chooses which crash to seal before bets (standard; hash observed published with bets=[]).
+
+**Distribution test (the 200-round test, DONE):** 203 rounds fit the fair 96% model within noise at every tail bucket: ≥1.1: 86.7% vs 87.3% · ≥1.2: 80.8% vs 80.0% · ≥1.3: 74.4% vs 73.8% · ≥2.0: 46.8% vs 48.0% · ≥3.0: 30.0% vs 32.0% · ≥5.0: 18.2% vs 19.2% · ≥10: 8.9% vs 9.6%. **NO dial signature.**
+
+**The "0" mechanic:** 4/203 rounds (2.0%) crash at `crash_win_x = 0` — total loss even at the 1.01 minimum cashout (no 1.00 refund). This is the house-edge implementation; it is why min_cash_out is 1.01. Empirical EV by target: 0.99 (×1.01) / 0.97 (×1.2) / 0.90–0.94 (×1.5–×3) — consistent with 96% ± noise (n=203, σ≈3.4pp).
+
+**Player A guidance:** any fixed target ≈ 96% long-run; nothing exploitable beyond variance; the 2% zero rounds make min-cashout grinding feel rigged (occasional 100% loss) but are mathematically legitimate. Monitor continues with this scheme (hash-before-round is checkable live per round).
+
+**Website verdict (f23):** Long Ball = cleanest gray tile audited: outcome sealed pre-round, 203/203 verified, distribution fair, brand not impersonated (platform-native game, Evoplay wrapper stack). Feature-with-caution/monitoring; still gray delivery (blueocean aggregator, geofenced infra). Penalty Shoot-out (f36) sits on the same stack ⇒ likely same sealed scheme — verify with one round capture.
+
 ## Production verification plan (partner Aviator / Mines)
 
 1. **Launcher URL with the operator slug** → `single-connector/{op}` resolves the partner's config (CI probe ready).
